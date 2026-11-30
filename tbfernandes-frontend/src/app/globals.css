@@ -275,3 +275,18 @@
   --chart-income: #a8841c;
   --chart-expense: #c026d3;
 }
+
+/* A study workspace (lesson or material reader) binds the dashboard to the viewport,
+   so its panels scroll on their own. Global on purpose: it styles the shell around it. */
+[data-dashboard-shell]:has([data-study-workspace]) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-dashboard-main]:has([data-study-workspace]) {
+  container: study-area / inline-size;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}

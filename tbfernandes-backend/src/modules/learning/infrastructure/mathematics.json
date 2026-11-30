@@ -1,0 +1,1040 @@
+[
+  {
+    "key": "math",
+    "kind": "course",
+    "title": "Matemática",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Estude da aritmética ao cálculo, com leituras, exemplos resolvidos e exercícios em português."
+    }
+  },
+  {
+    "key": "operations",
+    "kind": "unit",
+    "title": "Adição e subtração",
+    "parent": "math",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Pré-requisito: reconhecer e contar números naturais."
+    }
+  },
+  {
+    "key": "combine",
+    "kind": "topic",
+    "title": "Juntar e comparar",
+    "parent": "operations",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Represente mudanças em uma quantidade."
+    }
+  },
+  {
+    "key": "addition",
+    "kind": "lesson",
+    "title": "Somar quantidades",
+    "parent": "combine",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Use a soma para reunir dois grupos."
+    }
+  },
+  {
+    "key": "addition-reading",
+    "kind": "article",
+    "title": "Duas caixas de lápis",
+    "parent": "addition",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Uma caixa contém 8 lápis e outra contém 5. Separe 2 dos 5 para completar uma dezena. Restam 3. Juntas, as caixas contêm 13 lápis.",
+      "formula": "8 + 5 = 10 + 3 = 13"
+    }
+  },
+  {
+    "key": "addition-video",
+    "kind": "video",
+    "title": "Introdução à adição",
+    "parent": "addition",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "Khan Academy Brasil",
+      "description": "Videoaula do canal Khan Academy Brasil.",
+      "externalId": "pSzlJX7DQl8",
+      "url": "https://www.youtube.com/watch?v=pSzlJX7DQl8",
+      "embedProvider": "youtube"
+    }
+  },
+  {
+    "key": "addition-practice",
+    "kind": "exercise",
+    "title": "Complete a dezena",
+    "parent": "addition",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Você tem 7 fichas e recebe mais 6. Com quantas fichas ficou?",
+      "answer": "13",
+      "hint": "Use 3 fichas para completar a dezena.",
+      "explanation": "Das 6 fichas, 3 completam a dezena e sobram 3. Ao todo são 13."
+    }
+  },
+  {
+    "key": "subtract",
+    "kind": "lesson",
+    "title": "Encontrar a diferença",
+    "parent": "combine",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Compare quantidades pela operação inversa da soma.",
+      "prerequisite": "addition"
+    }
+  },
+  {
+    "key": "subtract-reading",
+    "kind": "article",
+    "title": "Quanto falta?",
+    "parent": "subtract",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Uma estante tem espaço para 16 livros e já guarda 9. Conte de 9 até 10, depois de 10 até 16. Ainda cabem 7 livros.",
+      "formula": "16 - 9 = 7"
+    }
+  },
+  {
+    "key": "subtract-practice",
+    "kind": "quiz",
+    "title": "Verifique o que aprendeu",
+    "parent": "subtract",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "TB Fernandes Software",
+      "description": "Uma fileira tem 18 lugares e 11 estão ocupados. Qual soma confirma o número de lugares livres?",
+      "choices": [
+        "11 + 7 = 18",
+        "18 + 11 = 29",
+        "11 + 6 = 17"
+      ],
+      "answer": "11 + 7 = 18",
+      "hint": "Ocupados e livres somam a capacidade total.",
+      "explanation": "Os 11 lugares ocupados e os 7 livres completam os 18 lugares."
+    }
+  },
+  {
+    "key": "unit-reference",
+    "kind": "external_resource",
+    "title": "Prática complementar na Khan Academy",
+    "parent": "subtract",
+    "metadata": {
+      "language": "pt-BR",
+      "source": "Khan Academy",
+      "description": "Abra a unidade em português para praticar outras situações.",
+      "url": "https://pt.khanacademy.org/math/arithmetic-home/addition-subtraction"
+    }
+  },
+  {
+    "key": "products",
+    "kind": "unit",
+    "title": "Multiplicação e divisão",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Formar grupos iguais"
+    }
+  },
+  {
+    "key": "products-topic",
+    "kind": "topic",
+    "title": "Formar grupos iguais",
+    "parent": "products",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Organizar mesas"
+    }
+  },
+  {
+    "key": "products-lesson",
+    "kind": "lesson",
+    "title": "Organizar mesas",
+    "parent": "products-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Formar grupos iguais",
+      "prerequisite": "subtract"
+    }
+  },
+  {
+    "key": "products-article",
+    "kind": "article",
+    "title": "Organizar mesas",
+    "parent": "products-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Quatro mesas recebem três cadernos cada. Multiplique o número de mesas pela quantidade em cada mesa. Para repartir os doze cadernos igualmente, faça a operação inversa.",
+      "formula": "4 \\times 3 = 12"
+    }
+  },
+  {
+    "key": "products-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "products-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Seis caixas têm quatro copos cada. Quantos copos há ao todo?",
+      "answer": "24",
+      "hint": "Some 4 seis vezes.",
+      "explanation": "Some 4 seis vezes. O resultado é 24."
+    }
+  },
+  {
+    "key": "negative",
+    "kind": "unit",
+    "title": "Números negativos",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Posições na reta"
+    }
+  },
+  {
+    "key": "negative-topic",
+    "kind": "topic",
+    "title": "Posições na reta",
+    "parent": "negative",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Interpretar uma variação"
+    }
+  },
+  {
+    "key": "negative-lesson",
+    "kind": "lesson",
+    "title": "Interpretar uma variação",
+    "parent": "negative-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Posições na reta",
+      "prerequisite": "products-lesson"
+    }
+  },
+  {
+    "key": "negative-article",
+    "kind": "article",
+    "title": "Interpretar uma variação",
+    "parent": "negative-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Num termômetro, sair de −3 °C e subir 5 graus equivale a andar cinco unidades para a direita. Três passos chegam a zero e dois passos levam a 2 °C.",
+      "formula": "-3 + 5 = 2"
+    }
+  },
+  {
+    "key": "negative-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "negative-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "A temperatura era de −7 °C e subiu 4 graus. Qual é a nova temperatura em °C?",
+      "answer": "-3",
+      "hint": "Parta de −7 e conte quatro passos para a direita.",
+      "explanation": "Parta de −7 e conte quatro passos para a direita. O resultado é -3."
+    }
+  },
+  {
+    "key": "fractions",
+    "kind": "unit",
+    "title": "Frações",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Partes iguais"
+    }
+  },
+  {
+    "key": "fractions-topic",
+    "kind": "topic",
+    "title": "Partes iguais",
+    "parent": "fractions",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Comparar porções"
+    }
+  },
+  {
+    "key": "fractions-lesson",
+    "kind": "lesson",
+    "title": "Comparar porções",
+    "parent": "fractions-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Partes iguais",
+      "prerequisite": "negative-lesson"
+    }
+  },
+  {
+    "key": "fractions-article",
+    "kind": "article",
+    "title": "Comparar porções",
+    "parent": "fractions-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Dividir um pão em quatro pedaços iguais permite medir por quartos. Duas dessas partes correspondem a meia unidade. O denominador indica em quantas partes iguais dividimos o inteiro.",
+      "formula": "\\frac{2}{4} = \\frac{1}{2}"
+    }
+  },
+  {
+    "key": "fractions-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "fractions-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Uma receita usa três quartos de 20 gramas de açúcar. Quantos gramas são necessários?",
+      "answer": "15",
+      "hint": "Divida 20 por quatro e tome três partes.",
+      "explanation": "Divida 20 por quatro e tome três partes. O resultado é 15."
+    }
+  },
+  {
+    "key": "powers",
+    "kind": "unit",
+    "title": "Potenciação",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Produtos repetidos"
+    }
+  },
+  {
+    "key": "powers-topic",
+    "kind": "topic",
+    "title": "Produtos repetidos",
+    "parent": "powers",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Ler base e expoente"
+    }
+  },
+  {
+    "key": "powers-lesson",
+    "kind": "lesson",
+    "title": "Ler base e expoente",
+    "parent": "powers-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Produtos repetidos",
+      "prerequisite": "fractions-lesson"
+    }
+  },
+  {
+    "key": "powers-article",
+    "kind": "article",
+    "title": "Ler base e expoente",
+    "parent": "powers-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Uma cultura que dobra a cada ciclo multiplica sua quantidade por 2 em cada etapa. Depois de três ciclos, uma unidade inicial dá origem a oito.",
+      "formula": "2^{3} = 8"
+    }
+  },
+  {
+    "key": "powers-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "powers-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Qual é o valor de três elevado à quarta potência?",
+      "answer": "81",
+      "hint": "Multiplique quatro fatores iguais a três.",
+      "explanation": "Multiplique quatro fatores iguais a três. O resultado é 81."
+    }
+  },
+  {
+    "key": "roots",
+    "kind": "unit",
+    "title": "Radiciação",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Operação inversa"
+    }
+  },
+  {
+    "key": "roots-topic",
+    "kind": "topic",
+    "title": "Operação inversa",
+    "parent": "roots",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Encontrar o lado do quadrado"
+    }
+  },
+  {
+    "key": "roots-lesson",
+    "kind": "lesson",
+    "title": "Encontrar o lado do quadrado",
+    "parent": "roots-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Operação inversa",
+      "prerequisite": "powers-lesson"
+    }
+  },
+  {
+    "key": "roots-article",
+    "kind": "article",
+    "title": "Encontrar o lado do quadrado",
+    "parent": "roots-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Uma placa quadrada de área 49 m² tem lado de 7 m. A raiz quadrada principal de um número é o valor não negativo que, multiplicado por si mesmo, produz esse número.",
+      "formula": "\\sqrt{49} = 7"
+    }
+  },
+  {
+    "key": "roots-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "roots-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Qual é o comprimento em metros do lado de um quadrado com área de 121 m²?",
+      "answer": "11",
+      "hint": "Procure dois fatores iguais de 121.",
+      "explanation": "Procure dois fatores iguais de 121. O resultado é 11."
+    }
+  },
+  {
+    "key": "algebra",
+    "kind": "unit",
+    "title": "Expressões algébricas",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Substituição"
+    }
+  },
+  {
+    "key": "algebra-topic",
+    "kind": "topic",
+    "title": "Substituição",
+    "parent": "algebra",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Avaliar uma expressão"
+    }
+  },
+  {
+    "key": "algebra-lesson",
+    "kind": "lesson",
+    "title": "Avaliar uma expressão",
+    "parent": "algebra-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Substituição",
+      "prerequisite": "roots-lesson"
+    }
+  },
+  {
+    "key": "algebra-article",
+    "kind": "article",
+    "title": "Avaliar uma expressão",
+    "parent": "algebra-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Um serviço custa uma taxa inicial de 6 reais mais 2 reais por hora. Para quatro horas, substitua a quantidade de horas por 4 antes de calcular o preço.",
+      "formula": "6 + 2 \\times 4 = 14"
+    }
+  },
+  {
+    "key": "algebra-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "algebra-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Com a mesma tarifa, quanto custa um serviço de 7 horas em reais?",
+      "answer": "20",
+      "hint": "Some 6 ao dobro de 7.",
+      "explanation": "Some 6 ao dobro de 7. O resultado é 20."
+    }
+  },
+  {
+    "key": "equations",
+    "kind": "unit",
+    "title": "Equações",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Igualdades"
+    }
+  },
+  {
+    "key": "equations-topic",
+    "kind": "topic",
+    "title": "Igualdades",
+    "parent": "equations",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Isolar a incógnita"
+    }
+  },
+  {
+    "key": "equations-lesson",
+    "kind": "lesson",
+    "title": "Isolar a incógnita",
+    "parent": "equations-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Igualdades",
+      "prerequisite": "algebra-lesson"
+    }
+  },
+  {
+    "key": "equations-article",
+    "kind": "article",
+    "title": "Isolar a incógnita",
+    "parent": "equations-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Para descobrir um preço desconhecido, preserve a igualdade ao operar nos dois lados. Se duas peças mais um frete de 5 reais custam 23, as peças juntas custam 18 e cada peça custa 9.",
+      "formula": "2x + 5 = 23"
+    }
+  },
+  {
+    "key": "equations-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "equations-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Na equação 3x + 4 = 25, qual é o valor de x?",
+      "answer": "7",
+      "hint": "Subtraia quatro dos dois lados e divida por três.",
+      "explanation": "Subtraia quatro dos dois lados e divida por três. O resultado é 7."
+    }
+  },
+  {
+    "key": "functions",
+    "kind": "unit",
+    "title": "Funções",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Entrada e saída"
+    }
+  },
+  {
+    "key": "functions-topic",
+    "kind": "topic",
+    "title": "Entrada e saída",
+    "parent": "functions",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Modelar uma tarifa"
+    }
+  },
+  {
+    "key": "functions-lesson",
+    "kind": "lesson",
+    "title": "Modelar uma tarifa",
+    "parent": "functions-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Entrada e saída",
+      "prerequisite": "equations-lesson"
+    }
+  },
+  {
+    "key": "functions-article",
+    "kind": "article",
+    "title": "Modelar uma tarifa",
+    "parent": "functions-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Uma função associa cada entrada do domínio a uma única saída. Uma tarifa de 5 reais mais 3 reais por quilômetro associa a cada distância seu custo.",
+      "formula": "f(x) = 5 + 3x"
+    }
+  },
+  {
+    "key": "functions-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "functions-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Qual é o custo em reais de percorrer 8 quilômetros nessa tarifa?",
+      "answer": "29",
+      "hint": "Use 8 como entrada da função.",
+      "explanation": "Use 8 como entrada da função. O resultado é 29."
+    }
+  },
+  {
+    "key": "geometry",
+    "kind": "unit",
+    "title": "Geometria",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Medidas planas"
+    }
+  },
+  {
+    "key": "geometry-topic",
+    "kind": "topic",
+    "title": "Medidas planas",
+    "parent": "geometry",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Calcular uma área"
+    }
+  },
+  {
+    "key": "geometry-lesson",
+    "kind": "lesson",
+    "title": "Calcular uma área",
+    "parent": "geometry-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Medidas planas",
+      "prerequisite": "functions-lesson"
+    }
+  },
+  {
+    "key": "geometry-article",
+    "kind": "article",
+    "title": "Calcular uma área",
+    "parent": "geometry-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Um retângulo de base 8 e altura 3 contém três fileiras de oito quadrados unitários. Uma diagonal divide esse retângulo em dois triângulos de mesma área.",
+      "formula": "A = \\frac{bh}{2}"
+    }
+  },
+  {
+    "key": "geometry-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "geometry-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Um triângulo tem base 10 cm e altura perpendicular 6 cm. Qual é a área em cm²?",
+      "answer": "30",
+      "hint": "Calcule a área do retângulo e divida por dois.",
+      "explanation": "Calcule a área do retângulo e divida por dois. O resultado é 30."
+    }
+  },
+  {
+    "key": "trig",
+    "kind": "unit",
+    "title": "Trigonometria",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Razões no triângulo"
+    }
+  },
+  {
+    "key": "trig-topic",
+    "kind": "topic",
+    "title": "Razões no triângulo",
+    "parent": "trig",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Usar o seno"
+    }
+  },
+  {
+    "key": "trig-lesson",
+    "kind": "lesson",
+    "title": "Usar o seno",
+    "parent": "trig-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Razões no triângulo",
+      "prerequisite": "geometry-lesson"
+    }
+  },
+  {
+    "key": "trig-article",
+    "kind": "article",
+    "title": "Usar o seno",
+    "parent": "trig-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Em um triângulo retângulo, o seno de um ângulo agudo compara o cateto oposto com a hipotenusa. Para cateto oposto 3 e hipotenusa 5, a razão vale 0,6.",
+      "formula": "\\frac{3}{5} = 0,6"
+    }
+  },
+  {
+    "key": "trig-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "trig-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Uma rampa de 10 m vence um desnível de 4 m. Qual é o seno do ângulo com o chão?",
+      "answer": "0.4",
+      "hint": "Divida o desnível pelo comprimento da rampa.",
+      "explanation": "Divida o desnível pelo comprimento da rampa. O resultado é 0,4."
+    }
+  },
+  {
+    "key": "statistics",
+    "kind": "unit",
+    "title": "Estatística",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Medidas de centro"
+    }
+  },
+  {
+    "key": "statistics-topic",
+    "kind": "topic",
+    "title": "Medidas de centro",
+    "parent": "statistics",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Calcular a média"
+    }
+  },
+  {
+    "key": "statistics-lesson",
+    "kind": "lesson",
+    "title": "Calcular a média",
+    "parent": "statistics-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Medidas de centro",
+      "prerequisite": "trig-lesson"
+    }
+  },
+  {
+    "key": "statistics-article",
+    "kind": "article",
+    "title": "Calcular a média",
+    "parent": "statistics-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Para encontrar uma média aritmética, reparta o total igualmente entre as observações. Os tempos 4, 6 e 8 minutos somam 18 minutos; a média é 6 minutos.",
+      "formula": "\\frac{18}{3} = 6"
+    }
+  },
+  {
+    "key": "statistics-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "statistics-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Qual é a média dos valores 5, 7, 8 e 12?",
+      "answer": "8",
+      "hint": "Some os quatro valores e divida por quatro.",
+      "explanation": "Some os quatro valores e divida por quatro. O resultado é 8."
+    }
+  },
+  {
+    "key": "probability",
+    "kind": "unit",
+    "title": "Probabilidade",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Resultados equiprováveis"
+    }
+  },
+  {
+    "key": "probability-topic",
+    "kind": "topic",
+    "title": "Resultados equiprováveis",
+    "parent": "probability",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Medir uma chance"
+    }
+  },
+  {
+    "key": "probability-lesson",
+    "kind": "lesson",
+    "title": "Medir uma chance",
+    "parent": "probability-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Resultados equiprováveis",
+      "prerequisite": "statistics-lesson"
+    }
+  },
+  {
+    "key": "probability-article",
+    "kind": "article",
+    "title": "Medir uma chance",
+    "parent": "probability-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Um saco contém cinco bolas idênticas ao toque, duas azuis e três brancas. Em um sorteio uniforme, dois dos cinco resultados possíveis são azuis.",
+      "formula": "P = \\frac{2}{5}"
+    }
+  },
+  {
+    "key": "probability-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "probability-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Em um dado justo de seis faces, qual é a probabilidade decimal de sair um número par?",
+      "answer": "0.5",
+      "hint": "Conte 2, 4 e 6 entre os seis resultados possíveis.",
+      "explanation": "Conte 2, 4 e 6 entre os seis resultados possíveis. O resultado é 0,5."
+    }
+  },
+  {
+    "key": "limits",
+    "kind": "unit",
+    "title": "Limites",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Aproximação"
+    }
+  },
+  {
+    "key": "limits-topic",
+    "kind": "topic",
+    "title": "Aproximação",
+    "parent": "limits",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Investigar valores próximos"
+    }
+  },
+  {
+    "key": "limits-lesson",
+    "kind": "lesson",
+    "title": "Investigar valores próximos",
+    "parent": "limits-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Aproximação",
+      "prerequisite": "probability-lesson"
+    }
+  },
+  {
+    "key": "limits-article",
+    "kind": "article",
+    "title": "Investigar valores próximos",
+    "parent": "limits-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Na função f(x) = 2x + 1, valores de x próximos de 3 geram saídas próximas de 7. Por exemplo, 2,99 produz 6,98 e 3,01 produz 7,02. Essa aproximação pelos dois lados descreve o limite.",
+      "formula": "f(3) = 7"
+    }
+  },
+  {
+    "key": "limits-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "limits-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Para g(x) = 4x − 2, de qual valor g(x) se aproxima quando x se aproxima de 2?",
+      "answer": "6",
+      "hint": "Uma função afim é contínua. Substitua 2 na expressão.",
+      "explanation": "Uma função afim é contínua. Substitua 2 na expressão. O resultado é 6."
+    }
+  },
+  {
+    "key": "derivatives",
+    "kind": "unit",
+    "title": "Derivadas",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Taxa instantânea"
+    }
+  },
+  {
+    "key": "derivatives-topic",
+    "kind": "topic",
+    "title": "Taxa instantânea",
+    "parent": "derivatives",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Da secante à tangente"
+    }
+  },
+  {
+    "key": "derivatives-lesson",
+    "kind": "lesson",
+    "title": "Da secante à tangente",
+    "parent": "derivatives-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Taxa instantânea",
+      "prerequisite": "limits-lesson"
+    }
+  },
+  {
+    "key": "derivatives-article",
+    "kind": "article",
+    "title": "Da secante à tangente",
+    "parent": "derivatives-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Para f(x) = x², a variação entre x e x+h é 2xh + h². Ao dividir por h diferente de zero, obtemos 2x + h. Quando h tende a zero, a taxa instantânea tende a 2x.",
+      "formula": "f'(x) = 2x"
+    }
+  },
+  {
+    "key": "derivatives-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "derivatives-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Qual é a taxa instantânea de x² no ponto x = 5?",
+      "answer": "10",
+      "hint": "Avalie a derivada 2x no ponto 5.",
+      "explanation": "Avalie a derivada 2x no ponto 5. O resultado é 10."
+    }
+  },
+  {
+    "key": "integrals",
+    "kind": "unit",
+    "title": "Integrais",
+    "parent": "math",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Acumulação"
+    }
+  },
+  {
+    "key": "integrals-topic",
+    "kind": "topic",
+    "title": "Acumulação",
+    "parent": "integrals",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Relacionar área e deslocamento"
+    }
+  },
+  {
+    "key": "integrals-lesson",
+    "kind": "lesson",
+    "title": "Relacionar área e deslocamento",
+    "parent": "integrals-topic",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Acumulação",
+      "prerequisite": "derivatives-lesson"
+    }
+  },
+  {
+    "key": "integrals-article",
+    "kind": "article",
+    "title": "Relacionar área e deslocamento",
+    "parent": "integrals-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Com velocidade constante de 3 m/s por quatro segundos, o deslocamento é a área do retângulo sob o gráfico velocidade-tempo. Uma integral definida generaliza essa soma de pequenas contribuições.",
+      "formula": "3 \\times 4 = 12"
+    }
+  },
+  {
+    "key": "integrals-practice",
+    "kind": "exercise",
+    "title": "Pratique",
+    "parent": "integrals-lesson",
+    "metadata": {
+      "source": "TB Fernandes Software",
+      "language": "pt-BR",
+      "description": "Um objeto mantém 6 m/s de velocidade por 5 segundos. Qual é o deslocamento em metros?",
+      "answer": "30",
+      "hint": "Multiplique a base do retângulo, em segundos, pela altura, em metros por segundo.",
+      "explanation": "Multiplique a base do retângulo, em segundos, pela altura, em metros por segundo. O resultado é 30."
+    }
+  }
+]

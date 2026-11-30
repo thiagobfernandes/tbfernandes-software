@@ -87,6 +87,7 @@ export const mainNavigation: NavEntry[] = [
     items: [
       { title: "Metas", href: "/goals", icon: Target },
       { title: "Aprendizado", href: "/learning", icon: GraduationCap },
+      { title: "Estudos", href: "/studies", icon: BookOpen },
       {
         title: "Certificações",
         href: "/certifications",

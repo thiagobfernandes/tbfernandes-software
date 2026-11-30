@@ -45,6 +45,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useFullscreen } from "@/components/workspace/use-fullscreen";
 import { ToolbarDivider } from "@/components/workspace/workspace-toolbar";
 import { NoteConnections } from "@/features/knowledge/components/note-connections";
+import { MaterialReferences } from "@/features/studies/material-notes";
 import { NoteFormDialog } from "@/features/knowledge/components/knowledge-form-dialogs";
 import {
   graphHref,
@@ -401,6 +402,7 @@ export function NoteDocument({
                 {!focus && (
                   <div className="mt-14">
                     <NoteConnections note={note} />
+                    <MaterialReferences key={note.id} note={note.id} />
                   </div>
                 )}
               </>

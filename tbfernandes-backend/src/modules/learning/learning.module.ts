@@ -1,3 +1,20 @@
+import {
+  MaterialRenderer,
+  StudyMaterialRepository,
+} from './domain/study-material';
+import { SqlStudyMaterialRepository } from './infrastructure/persistence/sql-study-material.repository';
+import { previews } from './infrastructure/material-preview';
+import { StudyMaterialController } from './web/study-material.controller';
+import { StudyMaterialService } from './application/study-material.service';
+import { CourseLibraryController } from './web/course-library.controller';
+import { CourseLibraryService } from './application/course-library.service';
+import { CourseRepository } from './domain/course-repository';
+import { SqlCourseRepository } from './infrastructure/persistence/sql-course.repository';
+import {
+  CONTENT_PROVIDERS,
+  type ContentProvider,
+} from './application/content-provider';
+import { MathProvider } from './infrastructure/math-provider';
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../infrastructure/database/database.module';
 import { CertificationService } from './application/certification.service';
@@ -49,6 +66,8 @@ import { StudyController } from './web/study.controller';
     ]),
   ],
   controllers: [
+    StudyMaterialController,
+    CourseLibraryController,
     StudyController,
     MaterialController,
     SkillController,
@@ -56,6 +75,17 @@ import { StudyController } from './web/study.controller';
     EducationController,
   ],
   providers: [
+    StudyMaterialService,
+    { provide: StudyMaterialRepository, useClass: SqlStudyMaterialRepository },
+    { provide: MaterialRenderer, useValue: { render: previews } },
+    CourseLibraryService,
+    { provide: CourseRepository, useClass: SqlCourseRepository },
+    MathProvider,
+    {
+      provide: CONTENT_PROVIDERS,
+      inject: [MathProvider],
+      useFactory: (...providers: ContentProvider[]) => providers,
+    },
     StudyService,
     MaterialService,
     SkillService,

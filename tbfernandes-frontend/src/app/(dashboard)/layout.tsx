@@ -4,11 +4,11 @@ import { DataGate } from "@/components/layout/data-gate";
 
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-svh">
+    <div data-dashboard-shell className="flex min-h-svh">
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader />
-        <main className="flex-1">
+        <main data-dashboard-main className="flex-1">
           <DataGate>{children}</DataGate>
         </main>
       </div>

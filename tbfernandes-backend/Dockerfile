@@ -10,6 +10,7 @@ RUN npm run build && npm prune --omit=dev
 FROM node:22-alpine
 WORKDIR /app
 ENV NODE_ENV=production TBF_PROFILE=prod
+RUN apk add --no-cache poppler-utils libreoffice font-liberation
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY db ./db

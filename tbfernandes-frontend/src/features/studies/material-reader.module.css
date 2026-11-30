@@ -1,0 +1,75 @@
+.reader {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: var(--background);
+}
+.panels {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.side,
+.canvas {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.side {
+  flex: none;
+  max-width: 42%;
+  background: var(--card);
+}
+.canvas {
+  container-type: size;
+  flex: 1;
+  min-width: 0;
+  background: var(--muted);
+}
+.canvas > img {
+  margin-inline: auto;
+}
+.divider {
+  width: 5px;
+  flex: none;
+  background: var(--border);
+  cursor: col-resize;
+  touch-action: none;
+}
+.divider:hover,
+.divider:focus-visible {
+  background: var(--primary);
+}
+.reader[data-presenting="true"] .canvas img {
+  height: 100%;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.canvas[data-fit="true"] > img {
+  height: 100%;
+  object-fit: contain;
+}
+.divider {
+  background: transparent;
+  border-inline-start: 1px solid var(--border);
+}
+
+@media (max-width: 799px) {
+  .divider {
+    display: none;
+  }
+  .reader .side {
+    max-width: none;
+    width: 100% !important;
+  }
+  .reader[data-mobile-panel="center"] .side,
+  .reader[data-mobile-panel="left"] [data-panel="right"],
+  .reader[data-mobile-panel="right"] [data-panel="left"],
+  .reader:not([data-mobile-panel="center"]) .canvas {
+    display: none;
+  }
+}

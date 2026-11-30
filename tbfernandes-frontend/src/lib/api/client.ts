@@ -14,10 +14,10 @@ function csrfToken() {
   return match ? decodeURIComponent(match[1]) : undefined;
 }
 
-export async function apiFetch<T>(
+async function apiResponse(
   path: string,
   { body, headers, clientId, ...init }: RequestOptions = {},
-): Promise<T> {
+): Promise<Response> {
   const method = (init.method ?? "GET").toUpperCase();
   const token = method === "GET" ? undefined : csrfToken();
   const desktopToken = env.desktopToken;
@@ -26,13 +26,19 @@ export async function apiFetch<T>(
     credentials: "include",
     headers: {
       Accept: "application/json",
-      ...(body !== undefined && { "Content-Type": "application/json" }),
+      ...(body !== undefined &&
+        !(body instanceof FormData) && { "Content-Type": "application/json" }),
       ...(token && { "X-XSRF-TOKEN": token }),
       ...(clientId && { "X-Client-Id": clientId }),
       ...(desktopToken && { "X-TBF-Desktop-Token": desktopToken }),
       ...headers,
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body:
+      body instanceof FormData
+        ? body
+        : body !== undefined
+          ? JSON.stringify(body)
+          : undefined,
   });
 
   if (!response.ok) {
@@ -42,6 +48,18 @@ export async function apiFetch<T>(
     throw new ApiError({ ...problem, status: response.status });
   }
 
+  return response;
+}
+
+export async function apiBlob(path: string, options?: RequestOptions) {
+  return (await apiResponse(path, options)).blob();
+}
+
+export async function apiFetch<T>(
+  path: string,
+  options?: RequestOptions,
+): Promise<T> {
+  const response = await apiResponse(path, options);
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }

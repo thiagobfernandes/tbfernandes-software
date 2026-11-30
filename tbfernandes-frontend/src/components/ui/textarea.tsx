@@ -15,4 +15,17 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   );
 }
 
+export function CodeTextarea({
+  className,
+  ...props
+}: React.ComponentProps<"textarea">) {
+  return (
+    <Textarea
+      {...props}
+      spellCheck={false}
+      className={cn("font-mono text-xs", className)}
+    />
+  );
+}
+
 export { Textarea };

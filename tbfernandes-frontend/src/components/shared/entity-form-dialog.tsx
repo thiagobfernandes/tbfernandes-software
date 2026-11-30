@@ -38,7 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import { CodeTextarea, Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 /** Select value meaning "not set"; Radix Select does not allow "". */
@@ -175,24 +175,23 @@ export function EntityFormDialog<
                     };
                     switch (field.type) {
                       case "textarea":
-                      case "code":
+                      case "code": {
+                        const Editor =
+                          field.type === "code" ? CodeTextarea : Textarea;
                         return (
-                          <Textarea
+                          <Editor
                             {...common}
                             rows={field.rows ?? 4}
                             // The textarea grows with content; rows sets the floor.
                             style={{
                               minHeight: `${(field.rows ?? 4) * 1.25 + 1}rem`,
                             }}
-                            spellCheck={field.type !== "code"}
-                            className={cn(
-                              field.type === "code" && "font-mono text-xs",
-                            )}
                             value={control.value ?? ""}
                             onChange={control.onChange}
                             onBlur={control.onBlur}
                           />
                         );
+                      }
                       case "number":
                         return (
                           <Input

@@ -47,6 +47,14 @@ export function LoginPage() {
         </CardHeader>
         <CardContent>
           <LoginForm onSignedIn={() => router.replace(next)} />
+          <p className="mt-4 text-xs text-muted-foreground">
+            O material da Khan Academy usado em Estudos está disponível
+            gratuitamente em{" "}
+            <a className="underline" href="https://www.khanacademy.org">
+              khanacademy.org
+            </a>
+            .
+          </p>
         </CardContent>
       </Card>
     </main>

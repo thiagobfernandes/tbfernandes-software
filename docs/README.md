@@ -31,3 +31,7 @@ Toda a documentação do projeto fica nesta pasta, em português. O [CLAUDE.md](
 |---|---|
 | [frontend/arquitetura.md](frontend/arquitetura.md) | Rotas, organização por feature, store, modo API, componentes compartilhados |
 | [design/referencias.md](design/referencias.md) | Referências visuais, linguagem aprovada, tokens e padrões de tela (com capturas em `design/img/`) |
+
+## Estudos
+
+[Arquitetura, importação e validação](studies/arquitetura.md) · [Fontes e descoberta pedagógica](studies/khan-academy-discovery.md)

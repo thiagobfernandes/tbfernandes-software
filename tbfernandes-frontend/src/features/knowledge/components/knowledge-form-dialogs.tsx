@@ -29,9 +29,11 @@ type DialogProps<T> = {
 export function NoteFormDialog({
   item,
   defaultProjectId,
+  initialTitle,
+  initialBody,
   onSaved,
   ...dialog
-}: DialogProps<Note>) {
+}: DialogProps<Note> & { initialTitle?: string; initialBody?: string }) {
   const data = useAppData();
   const options = linkOptions(data);
 
@@ -44,8 +46,8 @@ export function NoteFormDialog({
       schema={noteSchema}
       submitLabel={item ? "Salvar alterações" : "Criar nota"}
       defaults={{
-        title: item?.title ?? "",
-        body: item?.body ?? "",
+        title: item?.title ?? initialTitle ?? "",
+        body: item?.body ?? initialBody ?? "",
         tags: item?.tags ?? [],
         projectIds:
           item?.projectIds ?? (defaultProjectId ? [defaultProjectId] : []),

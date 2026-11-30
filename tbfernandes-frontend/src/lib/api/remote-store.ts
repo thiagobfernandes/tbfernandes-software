@@ -140,7 +140,9 @@ let queue: Promise<void> = Promise.resolve();
 
 /** Changes go out one at a time and in order, so a follow-up never beats its parent. */
 function enqueue(send: () => Promise<void>) {
-  queue = queue.then(send).catch(handleFailure);
+  const result = queue.then(send);
+  queue = result.catch(handleFailure);
+  return result;
 }
 
 async function handleFailure(error: unknown) {
@@ -196,7 +198,7 @@ export const remote = {
     });
   },
   update<K extends CollectionKey>(key: K, item: AppData[K][number]) {
-    enqueue(async () => {
+    return enqueue(async () => {
       const saved = await apiFetch<unknown>(`${endpoints[key]}/${item.id}`, {
         method: "PUT",
         body: toApi(key, item as Record<string, unknown>),

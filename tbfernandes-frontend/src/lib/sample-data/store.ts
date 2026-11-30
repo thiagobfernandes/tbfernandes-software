@@ -262,7 +262,7 @@ export const dataActions = {
       ),
     });
     const updated = dataActions.get(key, id);
-    if (useApi && updated) remote.update(key, updated);
+    if (useApi && updated) return remote.update(key, updated);
   },
   remove<K extends CollectionKey>(key: K, id: string) {
     const data = load();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { isTyping } from "@/components/workspace/workspace-state";
 import {
@@ -52,8 +52,39 @@ export const defaultSidebarPrefs: SidebarPrefs = {
   projectsOpen: true,
 };
 
+// A study workspace compacts the rail while it is open, without touching the saved preference.
+let workspaceCompact = false;
+const compactListeners = new Set<() => void>();
+
+function subscribeCompact(listener: () => void) {
+  compactListeners.add(listener);
+  return () => compactListeners.delete(listener);
+}
+
+function setWorkspaceCompact(next: boolean) {
+  workspaceCompact = next;
+  compactListeners.forEach((listener) => listener());
+}
+
+export function useCompactWorkspaceSidebar() {
+  useEffect(() => {
+    setWorkspaceCompact(true);
+    return () => setWorkspaceCompact(false);
+  }, []);
+}
+
 export function useSidebarPrefs() {
-  return usePreference(KEY, defaultSidebarPrefs);
+  const [prefs, setPrefs] = usePreference(KEY, defaultSidebarPrefs);
+  const compact = useSyncExternalStore(
+    subscribeCompact,
+    () => workspaceCompact,
+    () => false,
+  );
+  const shown: SidebarPrefs =
+    compact && prefs.mode === "expanded"
+      ? { ...prefs, mode: "compact" }
+      : prefs;
+  return [shown, setPrefs] as const;
 }
 
 export const entryKey = (entry: NavEntry) =>
