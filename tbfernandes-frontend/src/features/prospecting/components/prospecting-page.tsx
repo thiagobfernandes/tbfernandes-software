@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Megaphone, PlugZap, RefreshCw, Unplug } from "lucide-react";
+import {
+  ChevronLeft,
+  Megaphone,
+  PlugZap,
+  RefreshCw,
+  Unplug,
+} from "lucide-react";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -17,6 +23,7 @@ import {
   ALL,
   LeadList,
   WAITING,
+  type LeadActivity,
   type LeadFilter,
 } from "@/features/prospecting/components/lead-list";
 import { funnelOf, isWaiting } from "@/features/prospecting/lib/prospecting";
@@ -58,6 +65,36 @@ export function ProspectingPage() {
     (request) => request.status === "pending",
   ).length;
   const needle = query.trim().toLowerCase();
+  const activity = new Map<string, LeadActivity>();
+  for (const lead of data.prospectLeads) {
+    if (lead.lastMessageAt) activity.set(lead.id, { at: lead.lastMessageAt });
+  }
+  for (const message of data.prospectMessages) {
+    const previous = activity.get(message.leadId);
+    if (!previous || message.sentAt >= previous.at) {
+      activity.set(message.leadId, {
+        at: message.sentAt,
+        preview:
+          message.direction === "outbound"
+            ? `Você: ${message.body}`
+            : message.body,
+      });
+    }
+  }
+  for (const request of data.sendRequests) {
+    if (
+      request.stage !== "manual" ||
+      (!isWaiting(request.status) && request.status !== "sending")
+    )
+      continue;
+    const previous = activity.get(request.leadId);
+    if (!previous || request.requestedAt > previous.at) {
+      activity.set(request.leadId, {
+        at: request.requestedAt,
+        preview: `Na fila: ${request.body}`,
+      });
+    }
+  }
   const visible = data.prospectLeads
     .filter((lead) => {
       if (filter === WAITING) return waiting.has(lead.id);
@@ -68,9 +105,11 @@ export function ProspectingPage() {
         text?.toLowerCase().includes(needle),
       ),
     )
-    .sort(compareLeads(waiting));
-  const selectedId = searchParams.get("lead") ?? visible[0]?.id;
-  const selected = data.prospectLeads.find((lead) => lead.id === selectedId);
+    .sort(compareLeads(activity, waiting));
+  const opened = data.prospectLeads.find(
+    (lead) => lead.id === searchParams.get("lead"),
+  );
+  const selected = opened ?? visible[0];
 
   function select(id?: string) {
     router.replace(id ? `/prospecting?lead=${id}` : "/prospecting", {
@@ -125,11 +164,13 @@ export function ProspectingPage() {
           description="Os leads aparecem aqui assim que a rotina de busca do tb-site-factory os verificar e sincronizar."
         />
       ) : (
-        <div className="grid items-stretch gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] xl:h-[clamp(36rem,calc(100dvh-18rem),56rem)] xl:min-h-0">
+        <div className="grid items-stretch gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] xl:h-[clamp(36rem,calc(100dvh-18rem),56rem)] xl:min-h-0">
           <LeadList
             leads={visible}
             total={data.prospectLeads.length}
             waiting={waiting}
+            activity={activity}
+            chatOpen={Boolean(opened)}
             selectedId={selected?.id}
             now={now}
             query={query}
@@ -138,17 +179,29 @@ export function ProspectingPage() {
             onFilter={setFilter}
             onSelect={select}
           />
-          {selected ? (
-            <LeadDetail
-              key={selected.id}
-              lead={selected}
-              now={now}
-              workerConnected={workerConnected}
-              onDeleted={() => select(undefined)}
-            />
-          ) : (
-            <EmptyState icon={Megaphone} title="Selecione um lead" />
-          )}
+          <div className={cn("min-h-0 min-w-0", !opened && "hidden lg:block")}>
+            {selected ? (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mb-3 lg:hidden"
+                  onClick={() => select(undefined)}
+                >
+                  <ChevronLeft /> Voltar aos leads
+                </Button>
+                <LeadDetail
+                  key={selected.id}
+                  lead={selected}
+                  now={now}
+                  workerConnected={workerConnected}
+                  onDeleted={() => select(undefined)}
+                />
+              </>
+            ) : (
+              <EmptyState icon={Megaphone} title="Selecione um lead" />
+            )}
+          </div>
         </div>
       )}
     </PageContainer>
@@ -163,11 +216,15 @@ function headline(pending: number, contacted: number, queued: number) {
   return "Leads abordados pelo WhatsApp, com a conversa e o resultado de cada um.";
 }
 
-/** Waiting for you first, then the latest conversation, then hot before warm. */
-function compareLeads(waiting: Set<string>) {
+function compareLeads(
+  activity: Map<string, LeadActivity>,
+  waiting: Set<string>,
+) {
   return (a: ProspectLead, b: ProspectLead) =>
+    (activity.get(b.id)?.at ?? "").localeCompare(
+      activity.get(a.id)?.at ?? "",
+    ) ||
     Number(waiting.has(b.id)) - Number(waiting.has(a.id)) ||
-    (b.lastMessageAt ?? "").localeCompare(a.lastMessageAt ?? "") ||
     (classificationOrder[a.classification ?? ""] ?? 9) -
       (classificationOrder[b.classification ?? ""] ?? 9) ||
     a.name.localeCompare(b.name);

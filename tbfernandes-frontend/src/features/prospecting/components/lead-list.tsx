@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,23 +29,19 @@ export const ALL = "all";
 export const WAITING = "waiting";
 export type LeadFilter = LeadStatus | typeof ALL | typeof WAITING;
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 30;
 
-function initials(name: string) {
-  return name
-    .replace(/[^\p{L}\s]/gu, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
-}
+export type LeadActivity = {
+  at: string;
+  preview?: string;
+};
 
-/** The leads as a bordered panel: search and filter on top, ten per page below. */
 export function LeadList({
   leads,
   total,
   waiting,
+  activity,
+  chatOpen,
   selectedId,
   now,
   query,
@@ -57,6 +53,8 @@ export function LeadList({
   leads: ProspectLead[];
   total: number;
   waiting: Set<string>;
+  activity: Map<string, LeadActivity>;
+  chatOpen: boolean;
   selectedId?: string;
   now: Date;
   query: string;
@@ -65,22 +63,18 @@ export function LeadList({
   onFilter: (value: LeadFilter) => void;
   onSelect: (id: string) => void;
 }) {
-  const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(leads.length / PAGE_SIZE));
-  const current = Math.min(page, pages - 1);
-  const shown = leads.slice(
-    current * PAGE_SIZE,
-    current * PAGE_SIZE + PAGE_SIZE,
-  );
-  const from = leads.length ? current * PAGE_SIZE + 1 : 0;
-  const to = current * PAGE_SIZE + shown.length;
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const shown = leads.slice(0, limit);
 
   return (
-    <section
-      aria-label="Leads"
-      className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-card lg:max-xl:max-h-[48rem]"
+    <aside
+      aria-label="Lista de leads"
+      className={cn(
+        "flex max-h-[calc(100svh-6.5rem)] min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-card lg:sticky lg:top-20",
+        chatOpen && "hidden lg:flex",
+      )}
     >
-      <div className="flex shrink-0 flex-col gap-2 border-b p-3">
+      <div className="flex shrink-0 flex-col gap-3 border-b p-3">
         <label className="relative">
           <span className="sr-only">Buscar leads</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -89,9 +83,9 @@ export function LeadList({
             value={query}
             onChange={(event) => {
               onQuery(event.target.value);
-              setPage(0);
+              setLimit(PAGE_SIZE);
             }}
-            placeholder="Buscar por nome, cidade ou número"
+            placeholder="Buscar leads"
             className="pl-9"
           />
         </label>
@@ -99,7 +93,7 @@ export function LeadList({
           value={filter}
           onValueChange={(value) => {
             onFilter(value as LeadFilter);
-            setPage(0);
+            setLimit(PAGE_SIZE);
           }}
         >
           <SelectTrigger className="w-full" aria-label="Filtrar por status">
@@ -115,12 +109,18 @@ export function LeadList({
             ))}
           </SelectContent>
         </Select>
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          {leads.length === total
+            ? `${total} ${total === 1 ? "lead" : "leads"}`
+            : `${leads.length} de ${total} leads`}
+        </p>
       </div>
 
-      <ul className="flex min-h-0 flex-1 flex-col divide-y overflow-y-auto overscroll-contain">
+      <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-2">
         {shown.map((lead) => {
           const selected = lead.id === selectedId;
-          const last = relativeTime(lead.lastMessageAt, now);
+          const latest = activity.get(lead.id);
+          const last = relativeTime(latest?.at, now);
           return (
             <li key={lead.id}>
               <button
@@ -128,22 +128,19 @@ export function LeadList({
                 aria-current={selected ? "true" : undefined}
                 onClick={() => onSelect(lead.id)}
                 className={cn(
-                  "group flex w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-150 outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                  selected && "bg-accent hover:bg-accent",
+                  "relative flex w-full gap-3 rounded-lg px-3 py-2.5 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                  selected &&
+                    "bg-primary/10 before:absolute before:inset-y-2 before:left-0 before:w-px before:bg-primary hover:bg-primary/10",
                 )}
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-medium text-muted-foreground transition-colors",
-                    selected && "bg-primary text-primary-foreground",
-                  )}
-                >
-                  {initials(lead.name)}
-                </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-sm font-medium">
+                    <span
+                      className={cn(
+                        "truncate text-sm font-medium",
+                        selected && "text-primary",
+                      )}
+                    >
                       {lead.name}
                     </span>
                     {last && (
@@ -152,6 +149,11 @@ export function LeadList({
                       </span>
                     )}
                   </span>
+                  {latest?.preview && (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {latest.preview}
+                    </span>
+                  )}
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     {lead.city && <span>{lead.city}</span>}
                     {lead.classification && (
@@ -181,39 +183,19 @@ export function LeadList({
             Nenhum lead com esse filtro.
           </li>
         )}
+        {leads.length > shown.length && (
+          <li className="p-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={() => setLimit((value) => value + PAGE_SIZE)}
+            >
+              Mostrar mais ({leads.length - shown.length})
+            </Button>
+          </li>
+        )}
       </ul>
-
-      <footer className="mt-auto flex shrink-0 items-center justify-between gap-2 border-t px-3 py-2">
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {from}–{to} de {leads.length}
-          {leads.length !== total && ` (${total} no total)`}
-        </span>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            disabled={current === 0}
-            onClick={() => setPage(current - 1)}
-            aria-label="Página anterior"
-          >
-            <ChevronLeft />
-          </Button>
-          <span className="min-w-12 text-center text-xs text-muted-foreground tabular-nums">
-            {current + 1} / {pages}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            disabled={current >= pages - 1}
-            onClick={() => setPage(current + 1)}
-            aria-label="Próxima página"
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-      </footer>
-    </section>
+    </aside>
   );
 }
