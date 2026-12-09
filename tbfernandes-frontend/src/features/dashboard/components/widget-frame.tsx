@@ -209,9 +209,16 @@ export function WidgetFrame({
     },
     onDragEnd,
   };
+  const fixedRow =
+    chrome !== "bare" &&
+    meta.height !== "auto" &&
+    !maximized &&
+    !widget.collapsed;
   const layout = cn(
     "group/widget relative flex min-w-0 flex-col transition-[opacity,box-shadow,border-color] duration-200",
     maximized ? "col-span-12 min-h-full" : sizeClass[widget.size],
+    fixedRow && "lg:h-(--widget-row)",
+    widget.collapsed && "self-start",
     dragging && "opacity-40",
     over && !dragging && "rounded-xl ring-2 ring-primary/40",
   );
@@ -310,7 +317,7 @@ export function WidgetFrame({
         <div
           className={cn(
             "min-h-0 flex-1 px-4 pt-1 pb-4",
-            maximized && "overflow-auto",
+            (maximized || fixedRow) && "[scrollbar-width:thin] overflow-auto",
           )}
         >
           <WidgetBoundary>{children}</WidgetBoundary>

@@ -221,6 +221,23 @@ export function TasksBoard({
     />
   );
 
+  const addTaskButton = (column: TaskColumn) =>
+    allowCreate && column.patch ? (
+      <TaskFormDialog
+        defaultStatus={column.defaults?.status}
+        defaultProjectId={column.defaults?.projectId ?? defaultProjectId}
+        trigger={
+          <button
+            type="button"
+            className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-xs text-muted-foreground transition-colors outline-none hover:bg-background/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            <Plus aria-hidden className="size-3.5" />
+            Adicionar tarefa
+          </button>
+        }
+      />
+    ) : null;
+
   return (
     <div
       ref={scrollerRef}
@@ -231,7 +248,7 @@ export function TasksBoard({
     >
       <div className="inline-flex min-w-full flex-col">
         {/* Column headers stay visible while the board scrolls. */}
-        <div className="sticky top-0 z-20 flex gap-3 bg-background px-3 pt-3 pb-2">
+        <div className="sticky top-0 z-20 flex gap-3 bg-background px-3 pt-3">
           {swimlanes && <div aria-hidden className="w-0 shrink-0" />}
           {headerColumns.map((column) => {
             const count = lanes.reduce(
@@ -263,7 +280,8 @@ export function TasksBoard({
                 onDragEnd={() => setDraggingColumn(undefined)}
                 style={{ width: isCollapsed ? 40 : width }}
                 className={cn(
-                  "group/col relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2",
+                  "group/col relative flex h-11 shrink-0 items-center gap-2 rounded-t-xl border border-b-0 border-border/50 px-3",
+                  column.tintClass ?? "bg-muted/30",
                   isCollapsed && "justify-center px-0",
                   draggingColumn === column.key && "opacity-40",
                 )}
@@ -290,10 +308,10 @@ export function TasksBoard({
                         column.dotClass,
                       )}
                     />
-                    <h2 className="truncate text-[13px] font-medium">
+                    <h2 className="truncate text-sm font-semibold">
                       {column.label}
                     </h2>
-                    <span className="text-xs text-muted-foreground tabular-nums">
+                    <span className="rounded-md bg-background/70 px-1.5 py-px text-[11px] font-medium text-muted-foreground tabular-nums">
                       {count}
                     </span>
                     <div className="ml-auto flex items-center opacity-0 transition-opacity group-hover/col:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
@@ -453,7 +471,8 @@ export function TasksBoard({
                         }}
                         style={{ width: isCollapsed ? 40 : width }}
                         className={cn(
-                          "flex shrink-0 flex-col gap-2 rounded-lg transition-colors",
+                          "flex shrink-0 flex-col gap-2 rounded-b-xl border border-t-0 border-border/50 p-2 transition-colors",
+                          column.tintClass ?? "bg-muted/30",
                           isCollapsed ? "items-center" : "min-h-24",
                           isOver &&
                             "bg-primary/[0.06] outline-1 outline-primary/50 outline-dashed",
@@ -471,9 +490,12 @@ export function TasksBoard({
                             </span>
                           </button>
                         ) : column.tasks.length === 0 ? (
-                          <p className="rounded-lg border border-dashed border-border/70 px-3 py-5 text-center text-xs text-muted-foreground">
-                            {draggingId && canDrop ? "Solte aqui" : "Vazia"}
-                          </p>
+                          <>
+                            <p className="rounded-lg border border-dashed border-border/70 px-3 py-4 text-center text-xs text-muted-foreground">
+                              {draggingId && canDrop ? "Solte aqui" : "Vazia"}
+                            </p>
+                            {addTaskButton(column)}
+                          </>
                         ) : (
                           <>
                             {column.tasks.slice(0, limit).map((task) => (
@@ -527,6 +549,7 @@ export function TasksBoard({
                                 Mostrar mais {column.tasks.length - COLUMN_PAGE}
                               </Button>
                             )}
+                            {addTaskButton(column)}
                           </>
                         )}
                       </div>

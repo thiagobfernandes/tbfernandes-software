@@ -19,7 +19,6 @@ import {
   Send,
   Square,
   Timer,
-  TrendingUp,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -41,7 +40,6 @@ import {
 } from "@/features/dashboard/lib/day-plan";
 import { HealthBadge } from "@/features/projects/components/project-bits";
 import { projectInsights } from "@/features/projects/lib/project-insights";
-import { projectStatusLabels } from "@/features/projects/types/project";
 import { routineActions } from "@/features/routines/lib/routine-actions";
 import {
   checkOn,
@@ -67,6 +65,13 @@ import { projectHref } from "@/lib/routes";
 import { workActions } from "@/lib/sample-data/store";
 import { cn } from "@/lib/utils";
 
+import { Sparkline } from "@/components/shared/metric-visuals";
+import {
+  completedPerWeek,
+  hoursPerWeek,
+} from "@/features/dashboard/lib/trends";
+
+import { Delta } from "./chart-widgets";
 import { Empty, More, type WidgetComponent, isOpen } from "./widget-parts";
 
 const longDay = new Intl.DateTimeFormat("pt-BR", {
@@ -90,6 +95,9 @@ export const GreetingWidget: WidgetComponent = ({ data, today, now }) => {
   const overdue = data.tasks.filter(
     (task) => isOpen(task) && task.dueDate && task.dueDate < today,
   );
+  const overdueBlocked = overdue.filter(
+    (task) => task.status === "blocked",
+  ).length;
   const routines = routinesDueOn(data.routines, localDay(now));
 
   // One short sentence from the day's real numbers.
@@ -125,6 +133,13 @@ export const GreetingWidget: WidgetComponent = ({ data, today, now }) => {
               "tarefa está atrasada",
               "tarefas estão atrasadas",
             )}
+            {overdueBlocked === overdue.length
+              ? overdue.length === 1
+                ? " e bloqueada"
+                : ", todas bloqueadas"
+              : overdueBlocked > 0
+                ? ` (${overdueBlocked} bloqueadas)`
+                : ""}
             .
           </span>
         )}
@@ -140,145 +155,138 @@ function QuickStat({
   label,
   value,
   context,
-  tone,
+  trend,
   href,
 }: {
   icon: typeof Clock;
   label: string;
   value: React.ReactNode;
   context?: React.ReactNode;
-  tone: string;
+  trend?: React.ReactNode;
   href: string;
 }) {
   return (
     <Link
       href={href}
-      className="group flex min-w-0 items-start gap-3 rounded-xl border bg-card p-3.5 transition-colors outline-none hover:border-foreground/15 hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="group flex h-full min-w-0 flex-col gap-2 rounded-xl border bg-card p-4 transition-colors outline-none hover:border-foreground/15 hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50"
     >
-      <span
-        className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-lg",
-          tone,
-        )}
-      >
-        <Icon className="size-4" aria-hidden />
+      <span className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Icon className="size-3.5" aria-hidden />
+        {label}
       </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-xs leading-snug text-muted-foreground">
-          {label}
-        </span>
-        <span className="text-xl leading-tight font-semibold tabular-nums">
+      <span className="flex items-end justify-between gap-3">
+        <span className="text-2xl leading-none font-semibold tracking-tight">
           {value}
         </span>
-        {context && (
-          <span className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
-            {context}
-          </span>
-        )}
+        {trend && <span className="h-8 w-24 shrink-0">{trend}</span>}
       </span>
+      {context && (
+        <span className="mt-auto truncate text-[11px] leading-snug">
+          {context}
+        </span>
+      )}
     </Link>
   );
 }
 
 export const QuickStatsWidget: WidgetComponent = ({ data, today, now }) => {
   const routineDay = localDay(now);
-  const appointments = data.appointments
-    .filter((item) => item.date === today)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  const due = data.tasks.filter(
-    (task) => isOpen(task) && task.dueDate === today,
-  );
-  const overdue = data.tasks.filter(
-    (task) => isOpen(task) && task.dueDate && task.dueDate < today,
-  );
-  const routines = routinesDueOn(data.routines, routineDay);
-  const routinesDone = routines.filter((routine) =>
-    checkOn(data.routineChecks, routine.id, routineDay),
+  const open = data.tasks.filter(isOpen);
+  const blocked = open.filter((task) => task.status === "blocked").length;
+  const overdue = open.filter(
+    (task) => task.dueDate && task.dueDate < today,
   ).length;
-  const dayEntries = data.timeEntries.filter(
-    (entry) => localDay(new Date(entry.startedAt)) === routineDay,
-  );
-  const daySeconds = dayEntries.reduce(
-    (sum, entry) => sum + entrySeconds(entry, now),
-    0,
-  );
+  const finished = completedPerWeek(data, today, 8);
+  const logged = hoursPerWeek(data, today, 8);
   const weekStart = startOfWeek(routineDay);
   const weekSeconds = data.timeEntries
     .filter((entry) => localDay(new Date(entry.startedAt)) >= weekStart)
     .reduce((sum, entry) => sum + entrySeconds(entry, now), 0);
-  const week = periodProgress(data, today, "week");
+  const routines = routinesDueOn(data.routines, routineDay);
+  const routinesDone = routines.filter((routine) =>
+    checkOn(data.routineChecks, routine.id, routineDay),
+  ).length;
+  const hoursText = (value: number) =>
+    `${value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`;
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <QuickStat
-        icon={CalendarDays}
-        label="Compromissos hoje"
-        value={appointments.length}
+        icon={ListChecks}
+        label="Tarefas abertas"
+        value={open.length}
         context={
-          appointments[0]
-            ? `Próximo às ${appointments[0].startTime.slice(0, 5)}`
-            : "Agenda livre"
-        }
-        tone="bg-primary/12 text-primary"
-        href="/calendar"
-      />
-      <QuickStat
-        icon={CalendarClock}
-        label="Vencem hoje"
-        value={due.length}
-        context={
-          overdue.length ? (
-            <span className="text-destructive">
-              {plural(overdue.length, "atrasada", "atrasadas")}
+          overdue || blocked ? (
+            <span className="text-muted-foreground">
+              {overdue > 0 && (
+                <span className="text-destructive">
+                  {plural(overdue, "atrasada", "atrasadas")}
+                </span>
+              )}
+              {overdue > 0 && blocked > 0 && " · "}
+              {blocked > 0 && plural(blocked, "bloqueada", "bloqueadas")}
             </span>
           ) : (
-            "Nada atrasado"
+            <span className="text-muted-foreground">Nada atrasado</span>
           )
         }
-        tone={
-          overdue.length
-            ? "bg-destructive/12 text-destructive"
-            : "bg-warning/12 text-warning"
+        href="/tasks"
+      />
+      <QuickStat
+        icon={Check}
+        label="Concluídas na semana"
+        value={finished.at(-1)!.value}
+        trend={<Sparkline values={finished.map((point) => point.value)} />}
+        context={
+          <Delta
+            current={finished.at(-1)!.value}
+            previous={finished.at(-2)!.value}
+          />
         }
         href="/tasks"
+      />
+      <QuickStat
+        icon={Timer}
+        label="Horas na semana"
+        value={weekSeconds ? formatDuration(weekSeconds) : "0h"}
+        trend={<Sparkline values={logged.map((point) => point.value)} />}
+        context={
+          <Delta
+            current={logged.at(-1)!.value}
+            previous={logged.at(-2)!.value}
+            format={hoursText}
+          />
+        }
+        href="/time-tracking"
       />
       <QuickStat
         icon={Repeat}
         label="Rotinas de hoje"
         value={routines.length ? `${routinesDone}/${routines.length}` : "—"}
-        context={
-          routines.length
-            ? routinesDone === routines.length
-              ? "Todas feitas"
-              : plural(routines.length - routinesDone, "falta", "faltam")
-            : "Nenhuma planejada"
+        trend={
+          routines.length > 0 && (
+            <span className="flex h-full items-end">
+              <span className="h-1.5 w-full overflow-hidden rounded-full bg-success/15">
+                <span
+                  className="block h-full rounded-full bg-success"
+                  style={{
+                    width: `${(routinesDone / routines.length) * 100}%`,
+                  }}
+                />
+              </span>
+            </span>
+          )
         }
-        tone="bg-success/12 text-success"
+        context={
+          <span className="text-muted-foreground">
+            {routines.length
+              ? routinesDone === routines.length
+                ? "Todas feitas"
+                : plural(routines.length - routinesDone, "falta", "faltam")
+              : "Nenhuma planejada"}
+          </span>
+        }
         href="/routines"
-      />
-      <QuickStat
-        icon={Timer}
-        label="Apontado hoje"
-        value={daySeconds ? formatDuration(daySeconds) : "0min"}
-        context={
-          weekSeconds ? `${formatDuration(weekSeconds)} na semana` : undefined
-        }
-        tone="bg-sky-500/12 text-sky-400"
-        href="/time-tracking"
-      />
-      <QuickStat
-        icon={TrendingUp}
-        label="Progresso da semana"
-        value={
-          week.rate === undefined ? "—" : `${Math.round(week.rate * 100)}%`
-        }
-        context={
-          week.total
-            ? `${week.done} de ${week.total} tarefas do prazo`
-            : "Sem prazos nesta semana"
-        }
-        tone="bg-primary/12 text-primary"
-        href="/tasks"
       />
     </div>
   );
@@ -317,6 +325,9 @@ export const NextStepWidget: WidgetComponent = ({
   const running = runningEntry(data.timeEntries);
   const timing = running?.taskId === task.id;
   const late = task.dueDate && task.dueDate < today;
+  const blockedLate = data.tasks.filter(
+    (item) => item.status === "blocked" && item.dueDate && item.dueDate < today,
+  ).length;
 
   return (
     <div className="flex h-full flex-col gap-4">
@@ -430,12 +441,15 @@ export const NextStepWidget: WidgetComponent = ({
         <Button size="sm" variant="ghost" onClick={() => onOpenTask(task.id)}>
           Abrir tarefa <ArrowRight />
         </Button>
-        {others > 0 && (
+        {(others > 0 || blockedLate > 0) && (
           <Link
             href="/tasks"
             className="ml-auto text-xs text-muted-foreground hover:text-foreground"
           >
-            +{others} na fila
+            {others > 0 && `+${others} na fila`}
+            {others > 0 && blockedLate > 0 && " · "}
+            {blockedLate > 0 &&
+              plural(blockedLate, "atrasada bloqueada", "atrasadas bloqueadas")}
           </Link>
         )}
       </div>
@@ -854,104 +868,112 @@ export const DeliveriesWidget: WidgetComponent = ({
   ]
     .filter((item) => item.day >= addDays(today, -30))
     .sort((a, b) => a.day.localeCompare(b.day));
-  const next = data.projects.filter(
-    (project) => project.status === "active" && project.nextDelivery,
-  );
-
-  if (items.length === 0 && next.length === 0)
+  if (items.length === 0)
     return <Empty>Nada vence nos próximos 14 dias.</Empty>;
   return (
     <div className="flex flex-col gap-3">
-      {next.length > 0 && (
-        <ul className="flex flex-col gap-1.5 rounded-lg bg-muted/40 p-2.5">
-          {next.map((project) => (
-            <li key={project.id}>
-              <Link
-                href={projectHref(project.id)}
-                className="flex items-baseline gap-2 text-sm hover:text-primary"
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "size-1.5 shrink-0 -translate-y-px rounded-full",
-                    projectColorClasses[project.color].bg,
-                  )}
-                />
-                <span className="min-w-0 truncate font-medium">
-                  {project.nextDelivery}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      <ol className="flex flex-col">
-        {items.slice(0, expanded ? 50 : 4).map((item) => {
-          const project = projectName(item.projectId);
-          const late = item.day < today;
-          const diff = daysBetween(today, item.day);
-          const content = (
-            <>
-              <span
-                className={cn(
-                  "flex w-11 shrink-0 flex-col items-center rounded-md py-0.5 text-center leading-tight",
-                  late
-                    ? "bg-destructive/12 text-destructive"
-                    : diff <= 2
-                      ? "bg-warning/12 text-warning"
-                      : "bg-muted text-muted-foreground",
-                )}
-              >
-                <span className="text-sm font-semibold tabular-nums">
-                  {Number(item.day.slice(8))}
-                </span>
-                <span className="text-[10px] uppercase">
-                  {new Intl.DateTimeFormat("pt-BR", {
-                    month: "short",
-                    timeZone: "UTC",
-                  })
-                    .format(new Date(`${item.day}T00:00:00Z`))
-                    .replace(".", "")}
-                </span>
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm">{item.title}</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {[
-                    project?.name,
-                    late
-                      ? `atrasada há ${-diff} d`
-                      : diff === 0
-                        ? "hoje"
-                        : `em ${diff} d`,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </span>
-            </>
-          );
-          const cls =
-            "flex w-full items-center gap-3 rounded-lg px-1 py-1.5 text-left outline-none hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/50";
-          return (
-            <li key={item.key}>
-              {item.taskId ? (
-                <button
-                  type="button"
-                  onClick={() => onOpenTask(item.taskId!)}
-                  className={cls}
-                >
-                  {content}
-                </button>
-              ) : (
-                <Link href={item.href!} className={cls}>
-                  {content}
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      {[
+        {
+          label: "Próximos 14 dias",
+          rows: items.filter((item) => item.day >= today),
+        },
+        {
+          label: "Atrasadas",
+          rows: items.filter((item) => item.day < today).reverse(),
+        },
+      ].map((section, sectionIndex, sections) => {
+        const shown = expanded
+          ? section.rows
+          : section.rows.slice(
+              0,
+              sectionIndex === 0
+                ? Math.min(section.rows.length, 3)
+                : Math.max(1, 4 - Math.min(sections[0].rows.length, 3)),
+            );
+        return (
+          <section key={section.label} className="flex flex-col gap-0.5">
+            <h3 className="flex items-center justify-between px-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+              {section.label}
+              <span className="tabular-nums">{section.rows.length}</span>
+            </h3>
+            {section.rows.length === 0 ? (
+              <p className="px-1 py-1.5 text-xs text-muted-foreground">
+                {sectionIndex === 0
+                  ? "Nada vence nos próximos 14 dias."
+                  : "Nada atrasado."}
+              </p>
+            ) : (
+              <ol className="flex flex-col">
+                {shown.map((item) => {
+                  const project = projectName(item.projectId);
+                  const late = item.day < today;
+                  const diff = daysBetween(today, item.day);
+                  const content = (
+                    <>
+                      <span
+                        className={cn(
+                          "flex w-11 shrink-0 flex-col items-center rounded-md py-0.5 text-center leading-tight",
+                          late
+                            ? "bg-destructive/12 text-destructive"
+                            : diff <= 2
+                              ? "bg-warning/12 text-warning"
+                              : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        <span className="text-sm font-semibold tabular-nums">
+                          {Number(item.day.slice(8))}
+                        </span>
+                        <span className="text-[10px] uppercase">
+                          {new Intl.DateTimeFormat("pt-BR", {
+                            month: "short",
+                            timeZone: "UTC",
+                          })
+                            .format(new Date(`${item.day}T00:00:00Z`))
+                            .replace(".", "")}
+                        </span>
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-sm">{item.title}</span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          {[
+                            project?.name,
+                            late
+                              ? `atrasada há ${-diff} d`
+                              : diff === 0
+                                ? "hoje"
+                                : `em ${diff} d`,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </span>
+                    </>
+                  );
+                  const cls =
+                    "flex w-full items-center gap-3 rounded-lg px-1 py-1.5 text-left outline-none hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/50";
+                  return (
+                    <li key={item.key}>
+                      {item.taskId ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenTask(item.taskId!)}
+                          className={cls}
+                        >
+                          {content}
+                        </button>
+                      ) : (
+                        <Link href={item.href!} className={cls}>
+                          {content}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+        );
+      })}
       {!expanded && items.length > 4 && (
         <button
           type="button"
@@ -977,17 +999,20 @@ export const ActiveProjectsWidget: WidgetComponent = ({ data, today, now }) => {
   if (rows.length === 0) return <Empty>Nenhum projeto ativo.</Empty>;
   return (
     <div className="flex flex-col gap-1">
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col">
         {rows.map(({ project, insights }) => {
           const countable = insights.tasks.filter(
             (task) => task.status !== "canceled",
           ).length;
           const pct = Math.round((insights.taskProgress ?? 0) * 100);
+          const reason =
+            insights.reasons.find((item) => item.level === "risk") ??
+            insights.reasons[0];
           return (
             <li key={project.id}>
               <Link
                 href={projectHref(project.id)}
-                className="group flex flex-col gap-1.5 rounded-lg px-2 py-2 outline-none hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="group flex flex-col gap-1 rounded-lg px-2 py-1 outline-none hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <span className="flex items-center gap-2">
                   <span
@@ -1002,34 +1027,34 @@ export const ActiveProjectsWidget: WidgetComponent = ({ data, today, now }) => {
                   <span className="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-primary">
                     {project.name}
                   </span>
+                  {reason && (
+                    <span className="hidden max-w-[45%] truncate text-[11px] text-muted-foreground sm:block">
+                      {reason.text}
+                    </span>
+                  )}
                   <HealthBadge insights={insights} />
                 </span>
-                {countable > 0 ? (
-                  <span className="flex items-center gap-2 pl-8">
-                    <span className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-                      <span
-                        className={cn(
-                          "block h-full rounded-full",
-                          projectColorClasses[project.color].bg,
-                        )}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </span>
-                    <span className="w-24 text-right text-[11px] text-muted-foreground tabular-nums">
-                      {insights.done.length}/{countable} tarefas
-                    </span>
+                <span className="flex items-center gap-2 pl-8">
+                  <span className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
+                    <span
+                      className={cn(
+                        "block h-full rounded-full",
+                        projectColorClasses[project.color].bg,
+                      )}
+                      style={{ width: `${pct}%` }}
+                    />
                   </span>
-                ) : (
-                  <span className="pl-8 text-[11px] text-muted-foreground">
-                    {projectStatusLabels[project.status]} · sem tarefas ainda
+                  <span className="w-20 text-right text-[11px] text-muted-foreground tabular-nums">
+                    {countable > 0
+                      ? `${insights.done.length}/${countable} · ${pct}%`
+                      : "Sem tarefas"}
                   </span>
-                )}
+                </span>
               </Link>
             </li>
           );
         })}
       </ul>
-      <More href="/projects">Ver portfólio</More>
     </div>
   );
 };

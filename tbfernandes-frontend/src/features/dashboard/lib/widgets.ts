@@ -31,7 +31,10 @@ export type WidgetType =
   | "prospecting"
   | "assistant"
   | "rhythm"
-  | "connections";
+  | "connections"
+  | "throughput"
+  | "taskStatus"
+  | "hoursTrend";
 
 /** Columns of a 12-column grid. */
 export type WidgetSize = 3 | 4 | 6 | 8 | 12;
@@ -66,6 +69,8 @@ export type WidgetMeta = {
   defaultSize: WidgetSize;
   minSize: WidgetSize;
   maxSize: WidgetSize;
+  /** "row": same height as every card in the grid; "auto": grows with its content. */
+  height?: "row" | "auto";
 };
 
 export const widgetCatalog: Record<WidgetType, WidgetMeta> = {
@@ -81,7 +86,7 @@ export const widgetCatalog: Record<WidgetType, WidgetMeta> = {
   quickStats: {
     title: "Indicadores do dia",
     description:
-      "Compromissos, prazos, rotinas, tempo apontado e progresso da semana",
+      "Tarefas abertas, concluídas e horas na semana, com a variação, e rotinas de hoje",
     group: "Dia",
     chrome: "bare",
     defaultSize: 12,
@@ -117,6 +122,7 @@ export const widgetCatalog: Record<WidgetType, WidgetMeta> = {
     title: "Hoje",
     description: "Data, compromissos, rotinas e tarefas do dia",
     group: "Dia",
+    height: "auto",
     defaultSize: 12,
     minSize: 6,
     maxSize: 12,
@@ -135,6 +141,7 @@ export const widgetCatalog: Record<WidgetType, WidgetMeta> = {
     description:
       "Abertas, atrasadas, concluídas na semana, horas e projetos ativos",
     group: "Dia",
+    height: "auto",
     defaultSize: 12,
     minSize: 6,
     maxSize: 12,
@@ -196,8 +203,8 @@ export const widgetCatalog: Record<WidgetType, WidgetMeta> = {
     maxSize: 12,
   },
   deliveries: {
-    title: "Próximas entregas",
-    description: "Entregas de projetos e prazos dos próximos 14 dias",
+    title: "Entregas",
+    description: "Prazos dos próximos 14 dias e os que já venceram",
     group: "Projetos e metas",
     defaultSize: 6,
     minSize: 4,
@@ -239,6 +246,7 @@ export const widgetCatalog: Record<WidgetType, WidgetMeta> = {
     title: "Como o trabalho se conecta",
     description: "Tarefa → projeto → empresa → meta",
     group: "Conhecimento",
+    height: "auto",
     defaultSize: 12,
     minSize: 6,
     maxSize: 12,
@@ -263,6 +271,7 @@ export const widgetCatalog: Record<WidgetType, WidgetMeta> = {
     title: "Ritmo",
     description: "Horas, tarefas concluídas, dinheiro e horas por projeto",
     group: "Análises",
+    height: "auto",
     defaultSize: 12,
     minSize: 8,
     maxSize: 12,
@@ -282,6 +291,30 @@ export const widgetCatalog: Record<WidgetType, WidgetMeta> = {
     defaultSize: 4,
     minSize: 3,
     maxSize: 8,
+  },
+  throughput: {
+    title: "Concluídas por semana",
+    description: "Tarefas concluídas nas últimas 8 semanas",
+    group: "Análises",
+    defaultSize: 4,
+    minSize: 4,
+    maxSize: 12,
+  },
+  taskStatus: {
+    title: "Situação das tarefas",
+    description: "Tarefas abertas por situação, com atrasadas e bloqueadas",
+    group: "Análises",
+    defaultSize: 4,
+    minSize: 4,
+    maxSize: 12,
+  },
+  hoursTrend: {
+    title: "Horas apontadas",
+    description: "Horas por dia nas últimas 2 semanas e a variação semanal",
+    group: "Análises",
+    defaultSize: 4,
+    minSize: 4,
+    maxSize: 12,
   },
   assistant: {
     title: "Assistente",
@@ -331,12 +364,11 @@ export const defaultProfiles: DashboardProfile[] = [
       widget("quickStats"),
       widget("nextStep", 6),
       widget("attention", 6),
-      widget("agenda", 4),
-      widget("todayTasks", 4),
-      widget("deliveries", 4),
-      widget("activeProjects", 4),
-      widget("routines", 4),
-      widget("progress", 4),
+      widget("throughput", 4),
+      widget("taskStatus", 4),
+      widget("hoursTrend", 4),
+      widget("activeProjects", 6),
+      widget("deliveries", 6),
     ],
   },
   {
@@ -346,13 +378,14 @@ export const defaultProfiles: DashboardProfile[] = [
       widget("quickStats"),
       widget("nextStep", 6),
       widget("attention", 6),
+      widget("throughput", 4),
+      widget("taskStatus", 4),
+      widget("hoursTrend", 4),
+      widget("activeProjects", 6),
       widget("deliveries", 6),
-      widget("priorityTasks", 6),
-      widget("blockedTasks", 3),
-      widget("overdueTasks", 3),
-      widget("activeProjects", 8),
+      widget("priorityTasks", 4),
+      widget("blockedTasks", 4),
       widget("time", 4),
-      widget("rhythm"),
     ],
   },
   {
@@ -389,8 +422,7 @@ export function clampSize(type: WidgetType, size: WidgetSize): WidgetSize {
 export const sizeClass: Record<WidgetSize, string> = {
   3: "col-span-12 md:col-span-6 xl:col-span-3",
   4: "col-span-12 md:col-span-6 xl:col-span-4",
-  // Side-by-side pairs share one height.
-  6: "col-span-12 self-stretch lg:col-span-6",
+  6: "col-span-12 lg:col-span-6",
   8: "col-span-12 xl:col-span-8",
   12: "col-span-12",
 };

@@ -2,7 +2,6 @@ import {
   BookOpen,
   CalendarClock,
   CalendarDays,
-  Briefcase,
   Building2,
   Code2,
   CreditCard,
@@ -53,46 +52,37 @@ export function isNavGroup(entry: NavEntry): entry is NavGroup {
   return "items" in entry;
 }
 
-// One group per product area from the vision doc. Mark a planned module
-// with `soon` to show it in the map before it is built.
+// One sidebar row per area. A group is a single row that opens its first
+// page; its pages become tabs at the top of the screen (SectionTabs).
+// Mark a planned module with `soon` to show it before it is built.
 export const mainNavigation: NavEntry[] = [
   { title: "Visão geral", href: "/", icon: LayoutDashboard },
-  { title: "Calendário", href: "/calendar", icon: CalendarDays },
-  { title: "Assistente", href: "/assistant", icon: Sparkles },
   {
-    title: "Trabalho",
-    icon: Briefcase,
+    title: "Tarefas",
+    icon: ListChecks,
     items: [
-      { title: "Empresas", href: "/companies", icon: Building2 },
-      { title: "Projetos", href: "/projects", icon: FolderKanban },
       { title: "Tarefas", href: "/tasks", icon: ListChecks },
       { title: "Rotinas", href: "/routines", icon: Repeat },
       { title: "Apontamentos", href: "/time-tracking", icon: Timer },
-      { title: "Edições", href: "/documents", icon: FilePenLine },
+    ],
+  },
+  { title: "Calendário", href: "/calendar", icon: CalendarDays },
+  {
+    title: "Projetos",
+    icon: FolderKanban,
+    items: [
+      { title: "Projetos", href: "/projects", icon: FolderKanban },
+      { title: "Empresas", href: "/companies", icon: Building2 },
     ],
   },
   {
-    title: "Conhecimento",
+    title: "Estudos",
     icon: BookOpen,
     items: [
-      { title: "Notas", href: "/knowledge", icon: FileText },
-      { title: "Snippets", href: "/knowledge/snippets", icon: Code2 },
-      { title: "Grafo", href: "/knowledge/graph", icon: Network },
-      { title: "Métodos", href: "/methods", icon: Workflow },
-    ],
-  },
-  {
-    title: "Crescimento",
-    icon: Target,
-    items: [
-      { title: "Metas", href: "/goals", icon: Target },
-      { title: "Aprendizado", href: "/learning", icon: GraduationCap },
       { title: "Estudos", href: "/studies", icon: BookOpen },
-      {
-        title: "Certificações",
-        href: "/certifications",
-        icon: Medal,
-      },
+      { title: "Aprendizado", href: "/learning", icon: GraduationCap },
+      { title: "Metas", href: "/goals", icon: Target },
+      { title: "Certificações", href: "/certifications", icon: Medal },
     ],
   },
   {
@@ -132,6 +122,17 @@ export const mainNavigation: NavEntry[] = [
     ],
   },
   {
+    title: "Notas",
+    icon: FileText,
+    items: [
+      { title: "Notas", href: "/knowledge", icon: FileText },
+      { title: "Snippets", href: "/knowledge/snippets", icon: Code2 },
+      { title: "Grafo", href: "/knowledge/graph", icon: Network },
+      { title: "Métodos", href: "/methods", icon: Workflow },
+      { title: "Edições", href: "/documents", icon: FilePenLine },
+    ],
+  },
+  {
     title: "Rede",
     icon: Users,
     items: [
@@ -139,6 +140,7 @@ export const mainNavigation: NavEntry[] = [
       { title: "Prospecção", href: "/prospecting", icon: Megaphone },
     ],
   },
+  { title: "Assistente", href: "/assistant", icon: Sparkles },
 ];
 
 export const secondaryNavigation: NavItem[] = [

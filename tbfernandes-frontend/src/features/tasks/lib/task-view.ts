@@ -253,6 +253,8 @@ export type TaskColumn = {
   label: string;
   /** Token class for the column's dot. */
   dotClass: string;
+  /** Faint background that tells the columns apart at a glance. */
+  tintClass?: string;
   tasks: Task[];
   /** What moving a card into this column changes; undefined = no drop. */
   patch?: Partial<Task>;
@@ -267,6 +269,14 @@ const statusDot: Record<TaskStatus, string> = {
   blocked: "bg-destructive",
   done: "bg-success",
   canceled: "bg-muted-foreground/30",
+};
+const statusTint: Record<TaskStatus, string> = {
+  backlog: "bg-muted-foreground/[0.05]",
+  todo: "bg-sky-400/[0.06]",
+  in_progress: "bg-warning/[0.07]",
+  blocked: "bg-destructive/[0.07]",
+  done: "bg-success/[0.06]",
+  canceled: "bg-muted-foreground/[0.03]",
 };
 const priorityDot: Record<TaskPriority, string> = {
   urgent: "bg-destructive",
@@ -305,6 +315,7 @@ export function groupTasks(
         key: `status:${status}`,
         label: taskStatusLabels[status],
         dotClass: statusDot[status],
+        tintClass: statusTint[status],
         tasks: map.get(status) ?? [],
         patch: { status },
         defaults: { status },

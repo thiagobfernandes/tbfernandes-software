@@ -9,6 +9,7 @@ import {
   PanelLeft,
   PanelLeftDashed,
   RotateCcw,
+  Search,
   Settings2,
 } from "lucide-react";
 
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ResizeHandle } from "@/components/workspace/resize-handle";
 import { useImmersive } from "@/components/workspace/workspace-state";
+import { openCommandPalette } from "@/features/search/command-palette";
 import { cn } from "@/lib/utils";
 
 /**
@@ -83,6 +85,22 @@ export function AppSidebar() {
           />
         )}
       </div>
+
+      {!compact && !customizing && (
+        <div className="px-2.5 pb-3">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="flex h-9 w-full items-center gap-2.5 rounded-lg border border-sidebar-border bg-sidebar-accent/30 pr-1.5 pl-2.5 text-sm text-muted-foreground transition-colors outline-none hover:border-sidebar-primary/40 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          >
+            <Search aria-hidden className="size-4 shrink-0" />
+            <span className="flex-1 truncate text-left">Buscar</span>
+            <kbd className="rounded border border-sidebar-border bg-sidebar px-1.5 py-0.5 font-mono text-[10px]">
+              Ctrl K
+            </kbd>
+          </button>
+        </div>
+      )}
 
       {customizing && (
         <div className="mx-2.5 mb-2 flex items-center justify-between gap-2 rounded-md border border-dashed border-sidebar-border px-2.5 py-2 text-xs text-muted-foreground">

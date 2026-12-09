@@ -127,6 +127,9 @@
   html {
     --header-h: 3.5rem;
   }
+  html[data-section-tabs="true"] {
+    --header-h: 6rem;
+  }
   html[data-immersive="true"] {
     --header-h: 0rem;
   }

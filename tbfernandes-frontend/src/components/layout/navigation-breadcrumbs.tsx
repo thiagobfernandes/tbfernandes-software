@@ -24,7 +24,7 @@ export function NavigationBreadcrumbs() {
         >
           <Icon className="size-4" />
         </li>
-        {match.group && (
+        {match.group && match.group.title !== match.item.title && (
           <>
             <li className="hidden shrink-0 sm:block">{match.group.title}</li>
             <ChevronRight
