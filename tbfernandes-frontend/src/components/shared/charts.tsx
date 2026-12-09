@@ -66,8 +66,7 @@ export function LineChart({
             x2={width - pad.right}
             y1={pad.top + share * (height - pad.top - pad.bottom)}
             y2={pad.top + share * (height - pad.top - pad.bottom)}
-            className="stroke-border"
-            strokeDasharray="2 4"
+            className="stroke-border/60"
           />
         ))}
         {baseline && min < 0 && (
@@ -166,6 +165,138 @@ export function LineChart({
               </span>
             </p>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ColumnChart({
+  values,
+  labels,
+  tooltips,
+  highlight,
+  format = String,
+  height = 150,
+  ariaLabel,
+}: {
+  values: number[];
+  labels: string[];
+  tooltips?: string[];
+  highlight?: number;
+  format?: (value: number) => string;
+  height?: number;
+  ariaLabel: string;
+}) {
+  const [active, setActive] = useState<number | null>(null);
+  const count = values.length;
+  const slot = 48;
+  const width = slot * count;
+  const pad = { top: 18, bottom: 22 };
+  const plot = height - pad.top - pad.bottom;
+  const max = Math.max(...values, 1);
+  const barWidth = slot * 0.56;
+  const peak = values.indexOf(Math.max(...values));
+  const bar = (value: number, index: number) => {
+    const h = value > 0 ? Math.max(4, (value / max) * plot) : 0;
+    const x = index * slot + (slot - barWidth) / 2;
+    const y = pad.top + plot - h;
+    const r = Math.min(4, h);
+    return { h, x, y, r };
+  };
+
+  return (
+    <div className="relative">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-auto w-full overflow-visible"
+        role="img"
+        aria-label={ariaLabel}
+        onMouseLeave={() => setActive(null)}
+      >
+        {[0.5, 1].map((share) => (
+          <line
+            key={share}
+            x1={0}
+            x2={width}
+            y1={pad.top + plot * (1 - share)}
+            y2={pad.top + plot * (1 - share)}
+            className="stroke-border/60"
+          />
+        ))}
+        {values.map((value, index) => {
+          const { h, x, y, r } = bar(value, index);
+          const emphasized = index === (highlight ?? count - 1);
+          return (
+            <g key={index}>
+              {h > 0 && (
+                <path
+                  d={`M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + barWidth - r} Q${x + barWidth},${y} ${x + barWidth},${y + r} V${y + h} Z`}
+                  className={cn(
+                    "transition-opacity duration-150 motion-reduce:transition-none",
+                    emphasized ? "fill-primary" : "fill-muted-foreground/35",
+                    active !== null && active !== index && "opacity-50",
+                  )}
+                />
+              )}
+              {(emphasized || index === peak) && value > 0 && (
+                <text
+                  x={x + barWidth / 2}
+                  y={y - 5}
+                  textAnchor="middle"
+                  className="fill-foreground text-[11px] font-medium"
+                >
+                  {format(value)}
+                </text>
+              )}
+              <text
+                x={index * slot + slot / 2}
+                y={height - 5}
+                textAnchor="middle"
+                className={cn(
+                  "text-[10px]",
+                  emphasized
+                    ? "fill-foreground font-medium"
+                    : "fill-muted-foreground",
+                )}
+              >
+                {labels[index]}
+              </text>
+              <rect
+                x={index * slot}
+                y={0}
+                width={slot}
+                height={height}
+                fill="transparent"
+                onMouseEnter={() => setActive(index)}
+              />
+            </g>
+          );
+        })}
+        <line
+          x1={0}
+          x2={width}
+          y1={pad.top + plot}
+          y2={pad.top + plot}
+          className="stroke-border"
+        />
+      </svg>
+      {active !== null && (
+        <div
+          className="pointer-events-none absolute top-0 z-10 rounded-md border bg-popover px-2.5 py-1.5 text-xs whitespace-nowrap shadow-md"
+          style={{
+            left: `${((active * slot + slot / 2) / width) * 100}%`,
+            transform: `translateX(${active >= count / 2 ? "-100%" : "0"})`,
+          }}
+        >
+          {tooltips ? (
+            <p className="font-medium">{tooltips[active]}</p>
+          ) : (
+            <>
+              <p className="font-medium">{labels[active]}</p>
+              <p className="tabular-nums">{format(values[active])}</p>
+            </>
+          )}
         </div>
       )}
     </div>

@@ -40,16 +40,19 @@ tbfernandes-frontend/src
 
 ## 3. Rotas e navegação
 
-A sidebar tem grupos recolhíveis por área, cada um com subitens (`lib/constants/navigation.ts`):
+A sidebar é uma lista plana (`lib/constants/navigation.ts`): cada área ocupa **uma linha**, que abre a primeira página dela. As outras páginas da área aparecem como **abas logo abaixo do cabeçalho** (`components/layout/section-tabs.tsx`); com abas, `--header-h` passa de 3,5 rem para 6 rem, então telas que descontam o cabeçalho continuam certas.
 
-| Área | Rotas | Feature |
+| Linha | Rotas (abas) | Feature |
 |---|---|---|
-| — | `/` Visão geral, `/calendar` Calendário, `/assistant` Assistente | dashboard, calendar, assistant |
-| Trabalho | `/companies`, `/companies/view?id=`, `/projects`, `/projects/view?id=`, `/tasks`, `/routines` Rotinas, `/time-tracking` Apontamentos, `/documents` Edições, `/documents/edit?id=` | companies, projects, tasks, routines, time-tracking, documents |
-| Conhecimento | `/knowledge` Notas, `/knowledge/snippets`, `/knowledge/graph`, `/methods`, `/methods/view?id=` | knowledge, methods |
-| Crescimento | `/goals`, `/goals/view?id=`, `/learning`, `/certifications` | goals, learning |
-| Finanças | `/finance` Fluxo de caixa, `/finance/purchases` Compras planejadas | finance |
+| Visão geral | `/` | dashboard |
+| Tarefas | `/tasks`, `/routines` Rotinas, `/time-tracking` Apontamentos | tasks, routines, time-tracking |
+| Calendário | `/calendar` | calendar |
+| Projetos | `/projects`, `/projects/view?id=`, `/companies`, `/companies/view?id=` | projects, companies |
+| Estudos | `/studies`, `/learning`, `/goals`, `/goals/view?id=`, `/certifications` | studies, learning, goals |
+| Finanças | Planejamento, Próximos meses, Simulador, Compromissos, Cartões, Reservas e metas, `/finance` Fluxo de caixa, Gastos, `/finance/purchases` Compras planejadas, Contas conectadas | finance |
+| Notas | `/knowledge`, `/knowledge/snippets`, `/knowledge/graph`, `/methods`, `/methods/view?id=`, `/documents` Edições, `/documents/edit?id=` | knowledge, methods, documents |
 | Rede | `/contacts`, `/prospecting` Prospecção | contacts, prospecting |
+| Assistente | `/assistant` | assistant |
 | — | `/settings` Configurações (aparência, dados, exportar/importar) | settings |
 | — | `/login` Entrar (fora do layout com sidebar; só no modo API com login) | auth |
 
@@ -57,7 +60,7 @@ Sem login, o `DataGate` manda para `/login?next=<página atual>`; depois de entr
 
 Páginas de detalhe recebem o id na query string (`/projects/view?id=…`), não no caminho, para o app poder ser exportado como arquivos estáticos no build desktop. Monte os links com `lib/routes.ts` (`projectHref`, `companyHref`, `goalHref`, `methodHref`) e leia o id com `useQueryId()` dentro de um `Suspense`.
 
-Por padrão só o grupo da página atual fica aberto; grupos abertos ou fechados à mão ficam em memória (`components/layout/sidebar-state.ts`) até o usuário recolhê-los. Atalhos: `Ctrl/⌘ B` recolhe ou expande a sidebar (vira uma faixa de ícones, preferência salva no `localStorage`) e `Ctrl/⌘ .` volta ao layout padrão (sidebar aberta e só o grupo atual expandido). O logo leva à visão geral.
+A ordem, os itens ocultos, os favoritos e a largura ficam em `components/layout/sidebar-state.ts` (`localStorage`); uma ordem salva com linhas que não existem mais é ignorada. Atalhos: `Ctrl/⌘ B` recolhe ou expande a sidebar (vira uma faixa com um ícone por área). O logo leva à visão geral. Com a sidebar aberta, a busca fica nela, logo abaixo do logo; no cabeçalho, o campo de busca só aparece com a sidebar recolhida e no celular.
 
 Busca global: `Ctrl/⌘ K` (`features/search`), cobrindo todos os módulos. Ao criar uma rota nova, adicione-a em `navigation.ts` e, se tiver registros, em `search-index.ts`.
 
@@ -105,6 +108,8 @@ Telas nunca chamam `apiFetch` diretamente para coleções; o store é o único c
 
 - Lista com filtros + alternância Por projeto/Lista/Quadro quando o recurso tem status (tarefas; "Por projeto" agrupa a lista em seções por projeto, sem projeto por último); datas no `/calendar` (mês; semana e dia com grade de horas, onde arrastar numa área vazia abre o agendamento preenchido, hook `features/calendar/hooks/use-drag-to-select-range.ts`; rotinas entram pela `features/calendar/lib/calendar-routines.ts`: cada dia programado vira um bloco do `startTime` até `startTime + targetMinutes` (30 min sem meta), sem horário vai para o topo do dia, no mês vira um resumo "feitas/total"; blocos sobrepostos dividem a largura); timeline nos projetos.
 - Quadro kanban com arrastar e soltar, inclusive por toque (`features/tasks/hooks/use-touch-drag.ts`).
+- No quadro agrupado por status, cada coluna tem um fundo suave da cor do status (`tintClass` em `features/tasks/lib/task-view.ts`), contador em etiqueta e "Adicionar tarefa" no fim. O cartão mostra a descrição em 1 linha, tags como etiquetas, prazo com ícone e, com checklist, uma barra de progresso com %.
+- Visão geral (`features/dashboard`): grid de 12 colunas em que todo cartão com borda tem a mesma altura em telas grandes (`--widget-row`, widgets com `height: "auto"` crescem com o conteúdo), então as linhas ficam alinhadas sem espaços vazios. O perfil padrão tem indicadores com variação semanal e mini tendência, Próximo passo e Precisa de atenção, três gráficos (`chart-widgets.tsx`: concluídas por semana, situação das tarefas, horas apontadas) e Projetos ativos com Entregas. As preferências ficam em `overview:v3`.
 - Detalhe em página própria (`/projects/view?id=`) ou em `Sheet` lateral (tarefa).
 - Criar/editar em `Dialog`; excluir sempre com confirmação; feedback por toast (sonner).
 - Visual: veja [design/referencias.md](../design/referencias.md).

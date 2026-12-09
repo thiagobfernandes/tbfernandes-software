@@ -8,6 +8,7 @@ import {
   BookOpen,
   CalendarDays,
   Clock,
+  BarChart3,
   Code2,
   FolderKanban,
   GanttChart,
@@ -33,6 +34,11 @@ import { Markdown } from "@/components/shared/markdown";
 import { RelationTree } from "@/components/shared/relation-tree";
 import type { Answer } from "@/features/assistant/lib/answer";
 import { askAssistant } from "@/features/assistant/lib/ask";
+import {
+  HoursTrendWidget,
+  TaskStatusWidget,
+  ThroughputWidget,
+} from "@/features/dashboard/components/chart-widgets";
 import { RhythmSection } from "@/features/dashboard/components/rhythm-section";
 import {} from "@/features/dashboard/lib/attention";
 import type { WidgetType } from "@/features/dashboard/lib/widgets";
@@ -723,6 +729,9 @@ export const widgetIcons: Record<WidgetType, LucideIcon> = {
   assistant: Sparkles,
   rhythm: TrendingUp,
   connections: Network,
+  throughput: BarChart3,
+  taskStatus: PieChart,
+  hoursTrend: Clock,
 };
 
 export const widgetComponents: Record<WidgetType, WidgetComponent> = {
@@ -753,4 +762,7 @@ export const widgetComponents: Record<WidgetType, WidgetComponent> = {
   assistant: AssistantWidget,
   rhythm: RhythmWidget,
   connections: ConnectionsWidget,
+  throughput: ThroughputWidget,
+  taskStatus: TaskStatusWidget,
+  hoursTrend: HoursTrendWidget,
 };

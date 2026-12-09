@@ -18,8 +18,22 @@ import {
 import { useAppData } from "@/lib/sample-data/store";
 import { cn } from "@/lib/utils";
 
-/** Global search: Ctrl/⌘ K or the header field, across every module. */
-export function CommandPalette() {
+const OPEN_EVENT = "tbf:open-search";
+
+export function openCommandPalette() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+/**
+ * Global search: Ctrl/⌘ K, the sidebar field or the header field, across
+ * every module. `compactTrigger` keeps only the icon button, for when the
+ * expanded sidebar already shows the field.
+ */
+export function CommandPalette({
+  compactTrigger = false,
+}: {
+  compactTrigger?: boolean;
+}) {
   const data = useAppData();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -38,8 +52,13 @@ export function CommandPalette() {
         setOpen((current) => !current);
       }
     }
+    const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_EVENT, onOpen);
+    };
   }, []);
 
   function choose(result?: SearchResult) {
@@ -68,7 +87,10 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="relative hidden h-9 w-full items-center gap-2 rounded-full border border-input bg-muted/50 pr-2 pl-3 text-sm text-muted-foreground outline-none hover:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:flex"
+        className={cn(
+          "relative hidden h-9 w-full items-center gap-2 rounded-full border border-input bg-muted/50 pr-2 pl-3 text-sm text-muted-foreground outline-none hover:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:flex",
+          compactTrigger && "md:hidden",
+        )}
       >
         <Search className="size-4" aria-hidden />
         <span className="flex-1 text-left">Buscar em tudo…</span>

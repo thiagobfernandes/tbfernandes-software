@@ -65,7 +65,7 @@ export function attentionItems(
         kind: "overdue",
         rank: 0,
         title: task.title,
-        reason: `Prazo venceu há ${days} ${days === 1 ? "dia" : "dias"}${where ? ` · ${where}` : ""}`,
+        reason: `${task.status === "blocked" ? "Bloqueada · " : ""}Prazo venceu há ${days} ${days === 1 ? "dia" : "dias"}${where ? ` · ${where}` : ""}`,
         taskId: task.id,
       });
     } else if (task.status === "blocked") {

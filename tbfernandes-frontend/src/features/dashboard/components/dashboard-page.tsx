@@ -91,8 +91,7 @@ export function DashboardPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [prefs, setPrefs] = usePreference<DashboardPrefs>(
-    // v2: new default layout (header, next step, planning). Older saves are left behind.
-    "overview:v2",
+    "overview:v3",
     defaultDashboardPrefs,
   );
   const [activeId, setActiveId] = useState<string>();
@@ -410,7 +409,7 @@ export function DashboardPage() {
           ) : (
             <div
               className={cn(
-                "grid grid-cols-12 items-start gap-3 p-3 sm:p-4",
+                "grid grid-cols-12 gap-4 p-3 [--widget-row:24rem] sm:p-4",
                 maximized && "h-full",
               )}
             >

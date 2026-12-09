@@ -51,8 +51,10 @@ Os sites Dribbble, Behance e obsidian.md não abrem a partir do ambiente do Clau
 
 ## Estrutura de navegação
 
-- Sidebar com **grupos recolhíveis por área** (Trabalho, Conhecimento, Crescimento, Finanças, Rede), cada um com **subitens** e contadores quando fizer sentido. Visão geral, Calendário e Assistente no topo; Configurações no fim. Largura de 224 px (56 px recolhida), itens de 32 px; só o grupo da página atual abre por padrão, e o botão ao lado do logo (`Ctrl .`) recolhe os demais.
-- Header com botão de recolher a sidebar (`Ctrl B`), ícone da área e breadcrumbs à esquerda, busca global (`Ctrl K`) centralizada, tema e avatar à direita.
+- Sidebar plana (referência Oliya): busca no topo, uma linha por área (Visão geral, Tarefas, Calendário, Projetos, Estudos, Finanças, Notas, Rede, Assistente) e Configurações no fim. Linhas de 36 px com ícone de 18 px; o item ativo tem fundo e texto dourados. As páginas de cada área viram abas abaixo do cabeçalho.
+- Header com botão de recolher a sidebar (`Ctrl B`), ícone da área e breadcrumbs à esquerda, busca global (`Ctrl K`) centralizada quando a sidebar está recolhida, tema e avatar à direita.
+- Visão geral simétrica: cartões da mesma linha com a mesma altura; gráficos seguem a skill de dataviz (uma cor de destaque e o resto em cinza, grade sólida e discreta, rótulo só no ponto que importa, tooltip ao passar o mouse).
+- Quadro de tarefas: colunas com fundo suave da cor do status e "Adicionar tarefa" no fim de cada uma.
 - No celular a sidebar vira menu lateral (`mobile-nav`).
 
 ## Padrões de tela

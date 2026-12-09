@@ -1,4 +1,11 @@
-import { Ban, CheckCircle2, Clock, ListChecks, Target } from "lucide-react";
+import {
+  Ban,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  ListChecks,
+  Target,
+} from "lucide-react";
 
 import { PriorityIcon, priorityText } from "@/components/shared/priority-badge";
 import {
@@ -67,13 +74,7 @@ export function TaskCard({
         <span className="truncate">{project.name}</span>
       </span>,
     );
-  if (show("tag") && task.tag && !compact)
-    meta.push(
-      <span key="tag" className="truncate">
-        {task.tag}
-      </span>,
-    );
-  if (show("checklist") && checklist)
+  if (show("checklist") && checklist && compact)
     meta.push(
       <span key="checklist" className="flex items-center gap-1 tabular-nums">
         <ListChecks aria-hidden className="size-3" />
@@ -92,8 +93,8 @@ export function TaskCard({
     <article
       data-selected={selected || undefined}
       className={cn(
-        "group/card relative flex flex-col rounded-lg border bg-card transition-colors hover:border-input",
-        compact ? "gap-1 px-2.5 py-2" : "gap-1.5 px-3 py-2.5",
+        "group/card relative flex flex-col rounded-lg border bg-card shadow-xs transition-colors hover:border-input",
+        compact ? "gap-1 px-2.5 py-2" : "gap-2 px-3 py-3",
         onSelect &&
           "has-[button:focus-visible]:ring-[3px] has-[button:focus-visible]:ring-ring/50",
         active && "border-primary/60",
@@ -115,7 +116,7 @@ export function TaskCard({
         ) : null}
         <h3
           className={cn(
-            "min-w-0 flex-1 text-[13px] leading-snug font-medium",
+            "min-w-0 flex-1 text-[13px] leading-snug font-semibold",
             compact && "line-clamp-2",
             done &&
               "text-muted-foreground line-through decoration-muted-foreground/50",
@@ -150,7 +151,7 @@ export function TaskCard({
         <p
           className={cn(
             "text-xs leading-relaxed text-muted-foreground",
-            detailed ? "line-clamp-4" : "line-clamp-2",
+            detailed ? "line-clamp-3" : "line-clamp-1",
           )}
         >
           {task.description}
@@ -164,12 +165,44 @@ export function TaskCard({
         </p>
       )}
 
-      {detailed && show("checklist") && checklist && (
-        <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+      {show("tag") && task.tag && !compact && (
+        <div className="flex flex-wrap gap-1">
+          {task.tag
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean)
+            .map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground"
+              >
+                {tag}
+              </span>
+            ))}
+        </div>
+      )}
+
+      {!compact && show("checklist") && checklist && (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <ListChecks aria-hidden className="size-3" />
+              Progresso
+            </span>
+            <span className="tabular-nums">
+              {checklist.done}/{checklist.total} ·{" "}
+              {Math.round((checklist.done / checklist.total) * 100)}%
+            </span>
+          </div>
           <div
-            className="h-full rounded-full bg-primary/70"
-            style={{ width: `${(checklist.done / checklist.total) * 100}%` }}
-          />
+            className="h-1 overflow-hidden rounded-full bg-muted"
+            aria-hidden
+          >
+            <div
+              className="h-full rounded-full bg-primary/80"
+              style={{ width: `${(checklist.done / checklist.total) * 100}%` }}
+            />
+          </div>
         </div>
       )}
 
@@ -180,11 +213,12 @@ export function TaskCard({
           {show("due") && due && (
             <span
               className={cn(
-                "ml-auto whitespace-nowrap tabular-nums",
+                "ml-auto flex items-center gap-1 whitespace-nowrap tabular-nums",
                 due.tone === "overdue" && "font-medium text-destructive",
                 due.tone === "soon" && "text-warning",
               )}
             >
+              <CalendarDays aria-hidden className="size-3" />
               {due.label}
             </span>
           )}

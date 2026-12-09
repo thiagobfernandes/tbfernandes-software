@@ -112,3 +112,73 @@ export function hoursPerProject(data: AppData, today: string, days = 7) {
     .filter((row) => row.hours > 0)
     .sort((a, b) => b.hours - a.hours);
 }
+
+export type WeekPoint = { week: string; value: number };
+
+function mondayOf(day: string) {
+  const weekday = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+  return addDays(day, -weekday);
+}
+
+/** Monday of each of the last `weeks` weeks, the current one last. */
+export function lastWeeks(today: string, weeks: number) {
+  const current = mondayOf(today);
+  return Array.from({ length: weeks }, (_, index) =>
+    addDays(current, (index - (weeks - 1)) * 7),
+  );
+}
+
+function perWeek(
+  today: string,
+  weeks: number,
+  entries: { day: string; value: number }[],
+): WeekPoint[] {
+  const starts = lastWeeks(today, weeks);
+  const totals = new Map<string, number>();
+  for (const entry of entries) {
+    const week = mondayOf(entry.day);
+    totals.set(week, (totals.get(week) ?? 0) + entry.value);
+  }
+  return starts.map((week) => ({
+    week,
+    value: Math.round((totals.get(week) ?? 0) * 10) / 10,
+  }));
+}
+
+/** Tasks completed per week, from their completion date. */
+export function completedPerWeek(
+  data: AppData,
+  today: string,
+  weeks = 8,
+): WeekPoint[] {
+  return perWeek(
+    today,
+    weeks,
+    data.tasks
+      .filter((task) => task.status === "done" && task.completedAt)
+      .map((task) => ({ day: task.completedAt!.slice(0, 10), value: 1 })),
+  );
+}
+
+/** Hours logged per week (finished entries, by the day they started). */
+export function hoursPerWeek(
+  data: AppData,
+  today: string,
+  weeks = 8,
+): WeekPoint[] {
+  return perWeek(
+    today,
+    weeks,
+    data.timeEntries
+      .filter((entry) => entry.endedAt)
+      .map((entry) => ({
+        day: toDay(new Date(entry.startedAt)),
+        value: Math.max(
+          0,
+          (new Date(entry.endedAt!).getTime() -
+            new Date(entry.startedAt).getTime()) /
+            3_600_000,
+        ),
+      })),
+  );
+}

@@ -114,7 +114,9 @@ export function arrangeNavigation(prefs: SidebarPrefs, includeHidden = false) {
   const hidden = new Set(prefs.hidden);
   const visible: ArrangedEntry[] = [];
   const hiddenItems: NavItem[] = [];
-  for (const entry of ordered(mainNavigation, entryKey, prefs.order)) {
+  const known = new Set(mainNavigation.map(entryKey));
+  const order = prefs.order.every((key) => known.has(key)) ? prefs.order : [];
+  for (const entry of ordered(mainNavigation, entryKey, order)) {
     const key = entryKey(entry);
     if (isNavGroup(entry)) {
       const items = ordered(

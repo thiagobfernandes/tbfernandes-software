@@ -52,9 +52,9 @@ type NavLinksProps = {
 const PROJECT_LIMIT = 6;
 
 const rowClass =
-  "group/row relative flex h-8 w-full min-w-0 items-center gap-2.5 rounded-md px-2 text-[13px] text-sidebar-foreground/85 transition-colors outline-none hover:bg-sidebar-accent/60 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-10";
+  "group/row relative flex h-9 w-full min-w-0 items-center gap-3 rounded-lg px-2.5 text-sm text-sidebar-foreground/80 transition-colors outline-none hover:bg-sidebar-accent/50 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-10";
 const activeRowClass =
-  "bg-sidebar-accent font-medium text-sidebar-accent-foreground hover:bg-sidebar-accent";
+  "bg-sidebar-primary/15 font-medium text-sidebar-primary hover:bg-sidebar-primary/20 hover:text-sidebar-primary";
 const sectionLabelClass =
   "flex h-7 w-full items-center gap-1 rounded-md px-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase outline-none hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring";
 
@@ -309,7 +309,7 @@ function EntryList({
   const [over, setOver] = useState<string>();
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col", customizing ? "gap-3" : "gap-0.5")}>
       {entries.map((entry, index) => {
         const dragProps = customizing
           ? {
@@ -345,7 +345,8 @@ function EntryList({
               key={entry.key}
               {...dragProps}
               className={cn(
-                "-mb-2.5 rounded-md",
+                "rounded-md",
+                customizing && "-mb-2.5",
                 dropMark && "ring-1 ring-primary/60",
                 dragging === entry.key && "opacity-40",
               )}
@@ -375,6 +376,26 @@ function EntryList({
 
         const { group, items } = entry;
         const containsActive = items.some((item) => item.href === activeHref);
+        const pages = items.filter((item) => !item.soon);
+        if (!customizing) {
+          if (pages.length === 0) return null;
+          const total = pages.reduce(
+            (sum, item) => sum + (counts[item.href] ?? 0),
+            0,
+          );
+          return (
+            <NavRow
+              key={entry.key}
+              href={pages[0].href}
+              label={group.title}
+              icon={group.icon}
+              active={containsActive}
+              favorite={favoriteHrefs.has(pages[0].href)}
+              count={total || undefined}
+              onNavigate={onNavigate}
+            />
+          );
+        }
         const open = customizing || (openGroups[group.title] ?? containsActive);
         return (
           <div
@@ -644,7 +665,7 @@ function NavRow({
             <Icon
               aria-hidden
               className={cn(
-                "size-4 shrink-0 text-muted-foreground",
+                "size-[18px] shrink-0 text-muted-foreground",
                 active && "text-sidebar-primary",
               )}
             />
@@ -709,24 +730,32 @@ function Rail({
           ))}
         </div>
       )}
-      {entries.map((entry) => {
-        const items = (
-          entry.type === "group" ? entry.items : [entry.item]
-        ).filter((item) => !item.soon);
-        if (items.length === 0) return null;
-        return (
-          <div key={entry.key} className="flex flex-col gap-px">
-            {items.map((item) => (
-              <RailLink
-                key={item.href}
-                item={item}
-                active={!claimed && item.href === activeHref}
-                onNavigate={onNavigate}
-              />
-            ))}
-          </div>
-        );
-      })}
+      <div className="flex flex-col gap-0.5">
+        {entries.map((entry) => {
+          const items = (
+            entry.type === "group" ? entry.items : [entry.item]
+          ).filter((item) => !item.soon);
+          if (items.length === 0) return null;
+          const item =
+            entry.type === "group"
+              ? {
+                  title: entry.group.title,
+                  icon: entry.group.icon,
+                  href: items[0].href,
+                }
+              : entry.item;
+          return (
+            <RailLink
+              key={entry.key}
+              item={item}
+              active={
+                !claimed && items.some((page) => page.href === activeHref)
+              }
+              onNavigate={onNavigate}
+            />
+          );
+        })}
+      </div>
       <div className="mt-auto flex flex-col gap-px">
         {secondaryNavigation.map((item) => (
           <RailLink
