@@ -10,7 +10,7 @@ import {
   MaterialRenderer,
   type Upload,
   type MaterialInput,
-  type Organization,
+  type Details,
 } from '../domain/study-material';
 @Injectable()
 export class StudyMaterialService {
@@ -54,8 +54,11 @@ export class StudyMaterialService {
       return material;
     });
   }
-  organize(id: string, input: Organization) {
-    return this.repo.organize(this.ownerId, id, input);
+  edit(id: string, input: Details) {
+    return this.repo.edit(this.ownerId, id, input);
+  }
+  remove(id: string) {
+    return this.repo.remove(this.ownerId, id);
   }
   links(id: string) {
     return this.repo.links(this.ownerId, id);

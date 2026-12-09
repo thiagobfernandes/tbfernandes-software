@@ -56,4 +56,44 @@ describe('Study material note references', () => {
       image,
     );
   });
+  it('edits details and deletes a material without removing its notes', async () => {
+    const http = request(app.getHttpServer());
+    const root = '/api/v1/study-materials';
+    const note = await create(app, '/api/v1/notes', {
+      title: 'Leitura',
+      body: 'Texto',
+    });
+    const created = await http
+      .post(root)
+      .field('title', 'Rascunho')
+      .field('kind', 'note')
+      .field('note', note)
+      .expect(201);
+    const id = (created.body as { id: string }).id;
+    const resource = root + '/' + id;
+    await http
+      .put(resource)
+      .send({
+        title: 'Resumo final',
+        description: 'Revisado',
+        discipline: 'Matemática',
+        subject: 'Frações',
+        tags: 'prova, prova, revisão',
+        course: null,
+      })
+      .expect(204);
+    const saved = (
+      (await http.get(root).expect(200)).body as { id: string }[]
+    ).find((material) => material.id === id);
+    expect(saved).toMatchObject({
+      title: 'Resumo final',
+      description: 'Revisado',
+      tags: ['prova', 'revisão'],
+    });
+    await http.put(resource).send({ title: '' }).expect(400);
+    await http.delete(resource).expect(204);
+    await http.delete(resource).expect(404);
+    await http.get(resource + '/links').expect(200, []);
+    await http.get('/api/v1/notes/' + note).expect(200);
+  });
 });

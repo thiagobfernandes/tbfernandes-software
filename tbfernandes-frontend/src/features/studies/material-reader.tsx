@@ -12,6 +12,8 @@ import {
   ZoomIn,
   ZoomOut,
   Download,
+  RotateCw,
+  X,
 } from "lucide-react";
 import { useCompactWorkspaceSidebar } from "@/components/layout/sidebar-state";
 import { Button } from "@/components/ui/button";
@@ -30,7 +32,7 @@ import {
 import { PanelDivider } from "./panel-divider";
 import { usePanelWidth } from "./panel-width";
 import styles from "./material-reader.module.css";
-function PageImage({
+export function PageImage({
   path,
   page,
   zoom = 100,
@@ -57,7 +59,8 @@ function PageImage({
     return () => observer.disconnect();
   }, [visible]);
   const [url, setUrl] = useState(""),
-    [failed, setFailed] = useState(false);
+    [failed, setFailed] = useState(false),
+    [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!env.desktopToken || !visible) return;
     const ctrl = new AbortController();
@@ -76,13 +79,35 @@ function PageImage({
       ctrl.abort();
       if (object) URL.revokeObjectURL(object);
     };
-  }, [path, visible]);
+  }, [path, visible, attempt]);
   if (!visible)
     return (
       <span ref={anchor} className="block aspect-video bg-muted" aria-hidden />
     );
-  if (failed) return <span>Prévia indisponível</span>;
-  const src = env.desktopToken ? url : env.apiUrl + path;
+  if (failed)
+    return (
+      <span className="flex flex-col items-center justify-center gap-2 p-4 text-xs text-muted-foreground">
+        Prévia indisponível
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={(event) => {
+            event.stopPropagation();
+            setFailed(false);
+            setUrl("");
+            setAttempt((n) => n + 1);
+          }}
+        >
+          <RotateCw /> Tentar novamente
+        </Button>
+      </span>
+    );
+  const src = env.desktopToken
+    ? url
+    : env.apiUrl +
+      path +
+      (attempt ? (path.includes("?") ? "&" : "?") + "retry=" + attempt : "");
   // Page previews use authenticated API URLs and keep their original aspect ratio.
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element -- session-protected previews cannot use the image optimizer.
@@ -108,6 +133,17 @@ function PageImage({
       Carregando página…
     </span>
   );
+}
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 799px)");
+    const sync = () => setNarrow(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  return narrow;
 }
 export function MaterialReader({
   material: m,
@@ -137,6 +173,7 @@ export function MaterialReader({
   const [notesError, setNotesError] = useState("");
   const [revision, retryNotes] = useState(0);
   const [mobile, setMobile] = useState<"left" | "right" | "center">("center");
+  const narrow = useNarrow();
   const queue = useRef(Promise.resolve());
   const activeThumb = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -168,19 +205,22 @@ export function MaterialReader({
   useEffect(() => {
     if (!m.pages) return;
     let cancelled = false;
-    queue.current = queue.current
-      .then(async () => {
-        await apiFetch(root + "/progress", {
-          method: "PUT",
-          body: { page },
-          keepalive: true,
+    const timer = window.setTimeout(() => {
+      queue.current = queue.current
+        .then(async () => {
+          await apiFetch(root + "/progress", {
+            method: "PUT",
+            body: { page },
+            keepalive: true,
+          });
+        })
+        .catch((e) => {
+          if (!cancelled) setError(errorMessage(e));
         });
-      })
-      .catch((e) => {
-        if (!cancelled) setError(errorMessage(e));
-      });
+    }, 400);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [root, page, m.pages]);
   const go = useCallback(
@@ -198,7 +238,7 @@ export function MaterialReader({
     const key = (e: KeyboardEvent) => {
       if (
         (e.target as HTMLElement)?.closest(
-          "input,select,textarea,[contenteditable=true],[role=dialog]",
+          "input,select,textarea,[contenteditable=true],[role=dialog],[role=tablist],[role=separator],[role=menu]",
         ) ||
         document.querySelector('[role="dialog"]') ||
         e.altKey ||
@@ -225,11 +265,32 @@ export function MaterialReader({
               : page + (["ArrowRight", "PageDown"].includes(e.key) ? 1 : -1),
         );
       }
+      if (e.key === " " && show) {
+        e.preventDefault();
+        go(page + 1);
+      }
       if (e.key === "Escape") setShow(false);
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [go, page, m.pages]);
+  }, [go, page, m.pages, show]);
+  useEffect(() => {
+    const sync = () => {
+      if (!document.fullscreenElement) setShow(false);
+    };
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  async function present(on: boolean) {
+    setShow(on);
+    try {
+      if (on && !document.fullscreenElement)
+        await container.current?.requestFullscreen();
+      if (!on && document.fullscreenElement) await document.exitFullscreen();
+    } catch {
+      /* The presentation still works inside the window without fullscreen. */
+    }
+  }
   async function fullscreen() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -287,7 +348,27 @@ export function MaterialReader({
       data-presenting={show}
       data-mobile-panel={show ? "center" : mobile}
     >
-      <header className="flex flex-wrap items-center gap-1 border-b px-2 py-1">
+      {show && (
+        <div className={styles.presenterBar}>
+          <span className="text-xs tabular-nums">
+            {page} / {m.pages}
+          </span>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Sair da apresentação"
+            title="Sair da apresentação (Esc)"
+            onClick={() => present(false)}
+          >
+            <X />
+          </Button>
+        </div>
+      )}
+      <header
+        hidden={show}
+        className="flex flex-wrap items-center gap-1 border-b px-2 py-1"
+      >
         <Link
           className="mr-2 text-sm underline"
           href={
@@ -306,23 +387,23 @@ export function MaterialReader({
                 "Miniaturas",
                 <PanelLeft />,
                 () => {
-                  if (window.innerWidth < 800) {
+                  if (narrow) {
                     setLeft(true);
                     setMobile(mobile === "left" ? "center" : "left");
                   } else setLeft(!left);
                 },
-                window.innerWidth < 800 ? mobile === "left" : left,
+                narrow ? mobile === "left" : left,
               )}
             {tool(
               "Anotações",
               <PanelRight />,
               () => {
-                if (window.innerWidth < 800) {
+                if (narrow) {
                   setRight(true);
                   setMobile(mobile === "right" ? "center" : "right");
                 } else setRight(!right);
               },
-              window.innerWidth < 800 ? mobile === "right" : right,
+              narrow ? mobile === "right" : right,
             )}
           </>
         )}
@@ -363,12 +444,17 @@ export function MaterialReader({
             {tool("Ajustar ao espaço", <RectangleHorizontal />, () =>
               setZoom(100),
             )}
-            {tool(
-              "Modo apresentação",
-              <Presentation />,
-              () => setShow(!show),
-              show,
-            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Modo apresentação"
+              title="Modo apresentação"
+              aria-pressed={show}
+              onClick={() => present(!show)}
+            >
+              <Presentation />
+            </Button>
           </>
         )}
         <Button
@@ -382,7 +468,23 @@ export function MaterialReader({
         </Button>
         {m.filename && tool("Baixar original", <Download />, download)}
       </header>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 border-b bg-destructive/10 px-3 py-1.5 text-sm text-destructive"
+        >
+          <span className="mr-auto">{error}</span>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Fechar aviso"
+            onClick={() => setError("")}
+          >
+            <X />
+          </Button>
+        </div>
+      )}
       <div className={styles.panels}>
         {!show && left && m.pages > 0 && (
           <>
@@ -424,9 +526,21 @@ export function MaterialReader({
           aria-label="Conteúdo do material"
           data-fit={zoom === 100}
           className={styles.canvas}
+          onClick={
+            show
+              ? (event) => {
+                  const box = event.currentTarget.getBoundingClientRect();
+                  go(
+                    event.clientX - box.left < box.width / 3
+                      ? page - 1
+                      : page + 1,
+                  );
+                }
+              : undefined
+          }
         >
           {m.pages ? (
-            preview(page, zoom)
+            preview(page, show ? 100 : zoom)
           ) : (
             <div className="space-y-3 p-6">
               <h2 className="text-xl font-semibold">{m.title}</h2>

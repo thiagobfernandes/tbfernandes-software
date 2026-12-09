@@ -9,6 +9,7 @@ import {
   type Upload,
   type MaterialAsset,
   type MaterialInput,
+  type Details,
 } from '../../domain/study-material';
 function parseTags(tags: string) {
   return [
@@ -47,13 +48,7 @@ export class SqlStudyMaterialRepository extends StudyMaterialRepository {
     file: Upload | undefined,
     pages: MaterialAsset[],
   ) {
-    if (input.course) {
-      const rows = await this.db.manager.query<{ id: string }[]>(
-        "SELECT id FROM learning.course_content WHERE id=$1 AND kind='course' AND (owner_id IS NULL OR owner_id=$2)",
-        [input.course, owner],
-      );
-      if (!rows.length) throw new BadRequestException('Curso indisponível.');
-    }
+    await this.assertCourse(owner, input.course);
     const [material] = await this.db.manager.query<{ id: string }[]>(
       `INSERT INTO learning.study_material
         (owner_id,title,description,kind,discipline,subject,tags,course_id,url,filename,original,id)
@@ -82,14 +77,36 @@ export class SqlStudyMaterialRepository extends StudyMaterialRepository {
 
     return material;
   }
-  async organize(
-    owner: string,
-    id: string,
-    input: Pick<MaterialInput, 'discipline' | 'subject' | 'tags'>,
-  ) {
+  private async assertCourse(owner: string, course?: string | null) {
+    if (!course) return;
     const rows = await this.db.manager.query<{ id: string }[]>(
-      `WITH saved AS (UPDATE learning.study_material SET discipline=$3,subject=$4,tags=$5 WHERE id=$1 AND owner_id=$2 RETURNING id) SELECT id FROM saved`,
-      [id, owner, input.discipline, input.subject, parseTags(input.tags)],
+      "SELECT id FROM learning.course_content WHERE id=$1 AND kind='course' AND (owner_id IS NULL OR owner_id=$2)",
+      [course, owner],
+    );
+    if (!rows.length) throw new BadRequestException('Curso indisponível.');
+  }
+  async edit(owner: string, id: string, input: Details) {
+    await this.assertCourse(owner, input.course);
+    const rows = await this.db.manager.query<{ id: string }[]>(
+      `WITH saved AS (UPDATE learning.study_material SET title=$3,description=$4,discipline=$5,subject=$6,tags=$7,course_id=$8
+      WHERE id=$1 AND owner_id=$2 RETURNING id) SELECT id FROM saved`,
+      [
+        id,
+        owner,
+        input.title,
+        input.description,
+        input.discipline,
+        input.subject,
+        parseTags(input.tags),
+        input.course,
+      ],
+    );
+    if (!rows.length) throw new NotFoundException();
+  }
+  async remove(owner: string, id: string) {
+    const rows = await this.db.manager.query<{ id: string }[]>(
+      `WITH removed AS (DELETE FROM learning.study_material WHERE id=$1 AND owner_id=$2 RETURNING id) SELECT id FROM removed`,
+      [id, owner],
     );
     if (!rows.length) throw new NotFoundException();
   }

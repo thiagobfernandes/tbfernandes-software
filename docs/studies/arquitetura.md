@@ -54,7 +54,9 @@ A biblioteca em `/studies?tab=materials` usa a API autenticada `/api/v1/study-ma
 
 As referências usam a chave de `knowledge.note` e o par material/página. Página nula representa o material inteiro. Desvincular remove somente a referência. A base de conhecimento consulta os mesmos vínculos para mostrar o caminho de volta.
 
-A imagem da API inclui LibreOffice Impress para converter PPTX e Poppler para renderizar páginas. Ao executar a API fora do contêiner, os executáveis `soffice`, `pdfinfo` e `pdftoppm` precisam estar no PATH para importar esses formatos. A importação aceita arquivos de até 9 MiB e documentos de até 200 páginas. O leitor usa prévias estáticas, e o download conserva o original com seu conteúdo e recursos de apresentação.
+A imagem da API inclui LibreOffice Impress para converter PPTX e Poppler para renderizar páginas. Ao executar a API fora do contêiner, os executáveis `soffice`, `pdfinfo` e `pdftoppm` precisam estar no PATH para importar esses formatos. A importação aceita arquivos de até 9 MiB e documentos de até 200 páginas. O leitor usa prévias estáticas, e o download conserva o original com seu conteúdo e recursos de apresentação. A biblioteca mostra cartões com a miniatura da primeira página; a aba Apresentações lista só PPTX e slides. O modo apresentação abre em tela cheia: clique, espaço ou setas avançam, e a barra de controle aparece ao passar o mouse.
+
+Os estilos do leitor e do workspace de aula ficam em CSS Modules. A regra do Tailwind em `next.config.ts` exclui os arquivos `*.module.css`; sem essa exclusão as classes perdem o escopo, os componentes recebem `className` vazio e o leitor perde o layout em colunas.
 
 ## Workspace pessoal
 
@@ -74,6 +76,8 @@ Os caminhos a seguir usam o prefixo autenticado `/api/v1`.
 | Arquivar ou restaurar | `PUT /course-library/courses/:id/archive` recebe `archived` booleano. |
 | Ler e alterar vínculos do curso | `GET /course-library/content/:id/links` lista referências. `PUT` e `DELETE` em `/course-library/content/:id/links/:note` vinculam e desvinculam uma nota existente. |
 | Recuperar referências de uma nota | `GET /study-materials/notes/:id` inclui materiais, páginas e nós do curso acessíveis ao usuário. |
+| Editar um material | `PUT /study-materials/:id` recebe título, descrição, disciplina, assunto, tags e curso (UUID ou `null`). Substitui a antiga `PUT /study-materials/:id/organization`. |
+| Excluir um material | `DELETE /study-materials/:id` apaga o original, as prévias, as miniaturas e os vínculos com notas. As notas continuam em Conhecimento. |
 | Carregar uma miniatura | `GET /study-materials/:id/pages/:page?thumbnail=1` serve a miniatura ou a prévia existente para documentos antigos. A página selecionada usa o mesmo endpoint sem o parâmetro. |
 
 O texto, o título, as tags, os vínculos com projetos e tarefas e os links wiki pertencem a Conhecimento. Estudos reutiliza seu formulário e o campo Markdown. O editor contextual envia alterações pelo store da aplicação após 650 ms de pausa e também ao sair do campo ou do painel. O texto pendente acompanha o UUID da nota. Uma falha mantém o rascunho em memória para nova tentativa durante a sessão. A V25 estende o vínculo já usado para materiais com uma FK para a árvore de cursos e uma restrição de exclusividade entre os alvos. As tags de aula reconhecidas nas notas antigas geram vínculos durante a migração.
