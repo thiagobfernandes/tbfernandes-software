@@ -9,6 +9,7 @@ export const formats = {
   note: "Nota de Conhecimento",
 };
 export type MaterialKind = keyof typeof formats;
+export const presentationKinds: MaterialKind[] = ["slides", "pptx"];
 export type Material = {
   id: string;
   title: string;

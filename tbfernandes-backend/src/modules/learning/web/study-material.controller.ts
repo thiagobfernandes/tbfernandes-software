@@ -16,7 +16,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ValidatedBody, IdParam } from '../../../common/decorators';
 import { Joi } from '../../../common/protocols';
 import { StudyMaterialService } from '../application/study-material.service';
-import type { Upload, MaterialInput } from '../domain/study-material';
+import type { Upload, MaterialInput, Details } from '../domain/study-material';
 const text = Joi.string().trim().allow('').default('');
 const schema = Joi.object({
   title: Joi.string().trim().max(200).required(),
@@ -69,20 +69,28 @@ export class StudyMaterialController {
   ) {
     return this.service.create(body, file);
   }
-  @Put(':id/organization')
+  @Put(':id')
   @HttpCode(204)
-  organize(
+  edit(
     @IdParam() id: string,
     @ValidatedBody(
       Joi.object({
+        title: Joi.string().trim().max(200).required(),
+        description: text.max(4000),
         discipline: text.max(160),
         subject: text.max(160),
         tags: text.max(1000),
+        course: Joi.string().uuid().allow(null).default(null),
       }),
     )
-    input: Pick<MaterialInput, 'discipline' | 'subject' | 'tags'>,
+    input: Details,
   ) {
-    return this.service.organize(id, input);
+    return this.service.edit(id, input);
+  }
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@IdParam() id: string) {
+    return this.service.remove(id);
   }
   @Get(':id/links') links(@IdParam() id: string) {
     return this.service.links(id);

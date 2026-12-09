@@ -44,10 +44,38 @@
 .divider:focus-visible {
   background: var(--primary);
 }
+.reader[data-presenting="true"] {
+  position: relative;
+  background: #000;
+}
+.reader[data-presenting="true"] .canvas {
+  background: #000;
+  cursor: pointer;
+}
 .reader[data-presenting="true"] .canvas img {
+  width: 100% !important;
   height: 100%;
   object-fit: contain;
   margin-inline: auto;
+}
+.presenterBar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.125rem 0.25rem 0.125rem 0.75rem;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  opacity: 0.35;
+  transition: opacity 150ms;
+}
+.presenterBar:hover,
+.presenterBar:focus-within {
+  opacity: 1;
 }
 .canvas[data-fit="true"] > img {
   height: 100%;

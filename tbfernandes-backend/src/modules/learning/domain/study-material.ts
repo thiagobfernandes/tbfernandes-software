@@ -10,10 +10,10 @@ export interface MaterialInput {
   url?: string;
 }
 
-export type Organization = Pick<
+export type Details = Pick<
   MaterialInput,
-  'discipline' | 'subject' | 'tags'
->;
+  'title' | 'description' | 'discipline' | 'subject' | 'tags'
+> & { course: string | null };
 export type Upload = { buffer: Buffer; originalname: string };
 export type MaterialAsset = {
   mime: string;
@@ -34,11 +34,8 @@ export abstract class StudyMaterialRepository {
     file: Upload | undefined,
     pages: MaterialAsset[],
   ): Promise<{ id: string } | undefined>;
-  abstract organize(
-    owner: string,
-    id: string,
-    input: Organization,
-  ): Promise<void>;
+  abstract edit(owner: string, id: string, input: Details): Promise<void>;
+  abstract remove(owner: string, id: string): Promise<void>;
   abstract links(owner: string, id: string): Promise<unknown[]>;
   abstract backlinks(owner: string, note: string): Promise<unknown[]>;
   abstract link(
