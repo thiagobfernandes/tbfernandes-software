@@ -13,3 +13,5 @@ export * from './routine/routine';
 export * from './routine/routine.repository';
 export * from './routine/routine-check';
 export * from './routine/routine-check.repository';
+export * from './sprint/sprint';
+export * from './sprint/sprint.repository';

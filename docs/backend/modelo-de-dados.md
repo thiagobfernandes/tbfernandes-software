@@ -20,6 +20,8 @@ Linhas sólidas são FKs; os campos `*_id` sem linha apontam para outro módulo.
 erDiagram
     COMPANY ||--o{ PROJECT : "company_id"
     PROJECT ||--o{ TASK : "project_id"
+    PROJECT ||--o{ SPRINT : "project_id, ON DELETE CASCADE"
+    SPRINT ||--o{ TASK : "sprint_id, ON DELETE SET NULL"
     TASK ||--o{ TASK_CHECKLIST_ITEM : "task_id"
     TASK |o--o{ APPOINTMENT : "task_id"
     TASK |o--o{ TIME_ENTRY : "task_id"
@@ -79,6 +81,7 @@ erDiagram
         uuid id PK
         uuid owner_id
         uuid project_id FK
+        uuid sprint_id FK "work.sprint, mesmo projeto (RN-40)"
         varchar title
         text status
         text priority
@@ -89,6 +92,15 @@ erDiagram
         int checklist_total
         uuid goal_id "goals.goal"
         timestamptz completed_at
+    }
+    SPRINT {
+        uuid id PK
+        uuid owner_id
+        uuid project_id FK
+        varchar name
+        varchar goal
+        date start_date
+        date end_date ">= start_date"
     }
     APPOINTMENT {
         uuid id PK
@@ -294,6 +306,7 @@ erDiagram
 | `companies` | `Company` | `work.company` | |
 | `projects` | `Project` | `work.project` | `goalId` → `goal_id` sem FK |
 | `tasks` | `Task` | `work.task` + `work.task_checklist_item` | `checklist {done,total}` → `checklist_done/total`; `checklistItems` → tabela filha ordenada |
+| `sprints` | `Sprint` | `work.sprint` (V26) | `phase` só na resposta, calculada pelas datas; `task.sprint_id` com `ON DELETE SET NULL`; some com o projeto |
 | `appointments` | `Appointment` | `work.appointment` | `date` → `day`; excluir a tarefa deixa o agendamento sem tarefa (FK `ON DELETE SET NULL`) |
 | `timeEntries` | `TimeEntry` | `work.time_entry` | `endedAt` ausente = em andamento; índice único parcial `(owner_id) WHERE ended_at IS NULL` (RN-28); excluir projeto, tarefa ou rotina deixa o apontamento sem vínculo |
 | `routines` | `Routine` | `work.routine` | `weekdays` → `smallint[]`; `goalId` → `goal_id` sem FK; excluir projeto ou tarefa deixa a rotina sem vínculo |

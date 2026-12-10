@@ -41,6 +41,7 @@ export class TaskController {
   /** WRK-03, WRK-06: combinable filters; overdue=true returns open tasks due before today. */
   @Get()
   @ApiQuery({ name: 'projectId', required: false })
+  @ApiQuery({ name: 'sprintId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'dueFrom', required: false })
   @ApiQuery({ name: 'dueTo', required: false })

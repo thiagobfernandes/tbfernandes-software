@@ -61,6 +61,7 @@ Fora: login multiusuário, assistente com IA, notificações, app mobile. Esses 
 | RF-WRK-14 | Agendar um intervalo de horário (título, data, início, fim, tarefa opcional, nota), editar e excluir. Por início e fim ou por início e duração. | S |
 | RF-WRK-15 | Na grade de horas, clicar e arrastar numa área vazia seleciona o intervalo (de 15 em 15 min) e abre o agendamento já preenchido com o dia, o início e o fim. | S |
 | RF-WRK-22 | Ver as rotinas no calendário: na grade de horas, cada dia programado é um bloco do horário da rotina até o horário mais a meta de minutos (30 min sem meta); sem horário, fica no topo do dia; no mês, um resumo de feitas/total. Marcar e desmarcar o dia direto no calendário (nunca no futuro, RN-32). | S |
+| RF-WRK-23 | Organizar as tarefas de um projeto em sprints (nome, objetivo, início e fim): o quadro só mostra tarefas depois de escolher o projeto, abre na sprint em andamento (ou na próxima planejada) e permite ver todas as sprints, uma sprint ou o backlog sem sprint, com fase, prazo e progresso da sprint escolhida. | S |
 | RF-WRK-16 | Apontar em tempo real: iniciar um cronômetro dizendo no que estou trabalhando (descrição, projeto e tarefa opcionais), ver o tempo correndo e parar. Trocar de atividade para o apontamento atual e inicia o próximo no mesmo instante. | S |
 | RF-WRK-17 | Lançar, editar e excluir apontamentos de períodos passados; retomar um apontamento anterior com a mesma descrição, projeto e tarefa. | S |
 | RF-WRK-18 | Ver os apontamentos por dia (navegando entre os dias), com o total do dia, de hoje e da semana; o apontamento em andamento aparece no cabeçalho de todas as telas, com botão para parar. | S |
@@ -192,6 +193,8 @@ Fora: login multiusuário, assistente com IA, notificações, app mobile. Esses 
 | RN-36 | A mesma mensagem (lead, direção e horário) é registrada uma vez só: o worker pode reenviar depois de uma falha e recebe a já gravada (200). | `LeadIngestionService.record` + índice único |
 | RN-37 | Um pedido de envio sem decisão sai sozinho 1 hora depois de criado, se o worker estiver rodando; aprovado, sai na hora. O worker reserva o pedido antes de enviar, então um cancelamento que chega antes sempre vence, e cada pedido é enviado uma vez só. | `SendRequest` |
 | RN-38 | A saudação automática do WhatsApp Business de uma clínica (etapa `AUTO_REPLY`) não é resposta: não marca o lead como respondido nem para os follow-ups. Uma resposta já registrada pode virar automática, e o lead é recontado. | `Lead.received`, `Lead.repliesRecounted`, `LeadMessage.reclassify` |
+| RN-40 | Uma tarefa só entra numa sprint do mesmo projeto (422); sem projeto, a tarefa não tem sprint. Excluir a sprint mantém as tarefas no projeto, sem sprint; excluir o projeto apaga as sprints dele. | `TaskService.checkSprint`, `Task` + FKs |
+| RN-41 | Uma sprint não muda de projeto depois de criada (422); o fim nunca vem antes do início (RN-02). A fase (planejada, em andamento, encerrada) vem das datas. | `SprintService.update`, `Sprint` |
 | RN-22 | Concluir uma tarefa vinculada a uma meta ativa a meta se ela estiver planejada; se o indicador da meta é contado em `tasks`, ele soma 1. | Goals (`Goal.linkedTaskCompleted`) |
 
 ## 4. Requisitos não funcionais
@@ -255,7 +258,7 @@ Fora: login multiusuário, assistente com IA, notificações, app mobile. Esses 
 | Dashboard | RF-WRK-13, RF-FIN-02, RF-GOL-01 | work, finance, goals |
 | Companies / Company detail | RF-WRK-01..03 | work |
 | Projects / Project detail | RF-WRK-04..06, RF-KNW-03 | work, knowledge |
-| Tasks (lista, quadro, linha do tempo) | RF-WRK-07..12 | work |
+| Tasks (escolha do projeto, sprints, lista, quadro, tabela) | RF-WRK-07..12, RF-WRK-23 | work |
 | Calendar (mês, semana, dia, agendamentos, rotinas) | RF-WRK-14, RF-WRK-15, RF-WRK-22 | work |
 | Apontamentos (`/time-tracking`) | RF-WRK-16, RF-WRK-17, RF-WRK-18 | work |
 | Rotinas (`/routines`) | RF-WRK-19, RF-WRK-20, RF-WRK-21 | work |

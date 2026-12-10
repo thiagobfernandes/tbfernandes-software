@@ -20,6 +20,9 @@ export class TaskEntity extends AuditedEntity {
   @Column('uuid', { nullable: true })
   projectId: string | null;
 
+  @Column('uuid', { nullable: true })
+  sprintId: string | null;
+
   @Column('text')
   status: TaskStatus;
 

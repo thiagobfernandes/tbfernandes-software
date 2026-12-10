@@ -9,6 +9,8 @@ import {
 import { NotFoundError } from '../../../common/domain';
 import {
   ProjectRepository,
+  SprintProjectMismatchError,
+  SprintRepository,
   Task,
   TaskDetails,
   TaskFilter,
@@ -22,6 +24,7 @@ export class TaskService {
   constructor(
     private readonly tasks: TaskRepository,
     private readonly projects: ProjectRepository,
+    private readonly sprints: SprintRepository,
     private readonly owner: OwnerContext,
     private readonly ids: IdGenerator,
     private readonly events: EventPublisher,
@@ -32,6 +35,7 @@ export class TaskService {
   create(details: TaskDetails, status: TaskStatus | null): Promise<Task> {
     return this.uow.run(async () => {
       await this.checkProject(details.projectId);
+      await this.checkSprint(details);
       const task = Task.create(
         this.ids.forNewAggregate(),
         this.owner.currentOwnerId(),
@@ -54,6 +58,7 @@ export class TaskService {
     return this.uow.run(async () => {
       const task = await this.get(id);
       await this.checkProject(details.projectId);
+      await this.checkSprint(details);
       task.update(details);
       const completed = status
         ? task.changeStatus(status, this.clock.now())
@@ -110,6 +115,17 @@ export class TaskService {
     ) {
       throw new NotFoundError('O projeto', projectId);
     }
+  }
+
+  private async checkSprint(details: TaskDetails): Promise<void> {
+    if (!details.sprintId || !details.projectId) return;
+    const sprint = await this.sprints.findById(
+      this.owner.currentOwnerId(),
+      details.sprintId,
+    );
+    if (!sprint) throw new NotFoundError('A sprint', details.sprintId);
+    if (sprint.projectId !== details.projectId)
+      throw new SprintProjectMismatchError();
   }
 
   private publishCompleted(task: Task): void {

@@ -17,3 +17,6 @@ export * from './mappers/time-entry.mapper';
 export * from './routine.request';
 export * from './routine.response';
 export * from './mappers/routine.mapper';
+export * from './sprint.request';
+export * from './sprint.response';
+export * from './mappers/sprint.mapper';

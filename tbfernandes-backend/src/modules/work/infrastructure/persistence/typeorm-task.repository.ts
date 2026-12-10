@@ -50,6 +50,10 @@ export class TypeOrmTaskRepository extends TaskRepository {
       query.andWhere('task.project_id = :projectId', {
         projectId: filter.projectId,
       });
+    if (filter.sprintId)
+      query.andWhere('task.sprint_id = :sprintId', {
+        sprintId: filter.sprintId,
+      });
     if (filter.status)
       query.andWhere('task.status = :status', { status: filter.status });
     if (filter.dueFrom)
@@ -82,7 +86,7 @@ export class TypeOrmTaskRepository extends TaskRepository {
   async unlinkProject(ownerId: string, projectId: string): Promise<void> {
     await this.rows.repository.update(
       { ownerId, projectId },
-      { projectId: null },
+      { projectId: null, sprintId: null },
     );
   }
 

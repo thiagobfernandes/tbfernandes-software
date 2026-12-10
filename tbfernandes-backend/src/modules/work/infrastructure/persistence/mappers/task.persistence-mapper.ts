@@ -13,6 +13,7 @@ export const TaskPersistenceMapper = {
         title: entity.title,
         description: entity.description,
         projectId: entity.projectId,
+        sprintId: entity.sprintId,
         priority: entity.priority,
         tag: entity.tag,
         startDate: entity.startDate,
@@ -36,6 +37,7 @@ export const TaskPersistenceMapper = {
     entity.title = details.title;
     entity.description = details.description;
     entity.projectId = details.projectId;
+    entity.sprintId = details.sprintId;
     entity.status = task.status;
     entity.priority = details.priority ?? 'NORMAL';
     entity.tag = details.tag;

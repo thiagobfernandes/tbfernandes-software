@@ -22,6 +22,7 @@ export class TaskRequest {
   title: string;
   description?: string | null;
   projectId?: string | null;
+  sprintId?: string | null;
   /** backlog, todo, in_progress, blocked, done or canceled */
   status?: string | null;
   /** low, normal, high or urgent */
@@ -39,6 +40,7 @@ export interface ValidTaskRequest {
   title: string;
   description: string | null;
   projectId: string | null;
+  sprintId: string | null;
   status: TaskStatus | null;
   priority: TaskPriority | null;
   tag: string | null;
@@ -54,6 +56,7 @@ export const taskRequestSchema = Joi.object<ValidTaskRequest>({
   title: RequestFields.requiredText(200),
   description: RequestFields.optionalText(5000),
   projectId: RequestFields.optionalUuid(),
+  sprintId: RequestFields.optionalUuid(),
   status: RequestFields.optionalEnumOf(TASK_STATUSES),
   priority: RequestFields.optionalEnumOf(TASK_PRIORITIES),
   tag: RequestFields.optionalText(40),
@@ -90,6 +93,7 @@ export const statusRequestSchema = Joi.object<{ status: TaskStatus }>({
 
 export interface TaskListQuery {
   projectId: string | null;
+  sprintId: string | null;
   status: TaskStatus | null;
   dueFrom: string | null;
   dueTo: string | null;
@@ -98,6 +102,7 @@ export interface TaskListQuery {
 
 export const taskListQuerySchema = Joi.object<TaskListQuery>({
   projectId: RequestFields.optionalUuid(),
+  sprintId: RequestFields.optionalUuid(),
   status: RequestFields.optionalEnumOf(TASK_STATUSES),
   dueFrom: RequestFields.optionalIsoDate(),
   dueTo: RequestFields.optionalIsoDate(),

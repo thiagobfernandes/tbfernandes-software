@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
@@ -30,6 +30,7 @@ import {
   taskSchema,
   type TaskFormValues,
 } from "@/features/tasks/schemas/task-schema";
+import { sprintsOfProject } from "@/features/tasks/types/sprint";
 import {
   taskStatusLabels,
   type Task,
@@ -46,6 +47,7 @@ type TaskFormDialogProps = {
   trigger?: React.ReactNode;
   task?: Task;
   defaultProjectId?: string;
+  defaultSprintId?: string;
   defaultGoalId?: string;
   defaultStatus?: TaskStatus;
   /** Prefills the due date of a new task (e.g. "today" lists). */
@@ -58,6 +60,7 @@ export function TaskFormDialog({
   trigger,
   task,
   defaultProjectId,
+  defaultSprintId,
   defaultGoalId,
   defaultStatus = "todo",
   defaultDueDate,
@@ -67,7 +70,7 @@ export function TaskFormDialog({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
-  const { projects, goals } = useWorkData();
+  const { projects, goals, sprints } = useWorkData();
   const editing = Boolean(task);
 
   const defaults: TaskFormValues = {
@@ -75,6 +78,7 @@ export function TaskFormDialog({
     description: task?.description ?? "",
     doneCriteria: task?.doneCriteria ?? "",
     projectId: task?.projectId ?? defaultProjectId ?? NONE,
+    sprintId: (task ? task.sprintId : defaultSprintId) ?? NONE,
     goalId: task?.goalId ?? defaultGoalId ?? NONE,
     status: task?.status ?? defaultStatus,
     priority: task?.priority ?? "normal",
@@ -87,11 +91,22 @@ export function TaskFormDialog({
     values: open ? defaults : undefined,
   });
   const { errors } = form.formState;
+  const watchedProjectId = useWatch({
+    control: form.control,
+    name: "projectId",
+  });
+  const projectSprints = sprintsOfProject(sprints, watchedProjectId);
 
   function onSubmit(values: TaskFormValues) {
     const data = emptyToUndefined({
       ...values,
       projectId: values.projectId === NONE ? "" : values.projectId,
+      sprintId:
+        values.projectId === NONE ||
+        values.sprintId === NONE ||
+        !projectSprints.some((sprint) => sprint.id === values.sprintId)
+          ? ""
+          : values.sprintId,
       goalId: values.goalId === NONE ? "" : values.goalId,
     }) as Omit<Task, "id">;
     if (task) {
@@ -163,7 +178,13 @@ export function TaskFormDialog({
               control={form.control}
               name="projectId"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select
+                  value={field.value}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    form.setValue("sprintId", NONE);
+                  }}
+                >
                   <SelectTrigger id="task-project">
                     <SelectValue />
                   </SelectTrigger>
@@ -186,6 +207,29 @@ export function TaskFormDialog({
               )}
             />
           </FormField>
+          {projectSprints.length > 0 && (
+            <FormField id="task-sprint" label="Sprint">
+              <Controller
+                control={form.control}
+                name="sprintId"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="task-sprint">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE}>Sem sprint (backlog)</SelectItem>
+                      {projectSprints.map((sprint) => (
+                        <SelectItem key={sprint.id} value={sprint.id}>
+                          {sprint.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormField>
+          )}
           <FormField id="task-goal" label="Meta">
             <Controller
               control={form.control}

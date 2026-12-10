@@ -8,7 +8,7 @@ Versão 0.1 · 2026-10-27 · Complementa [decisoes-tecnicas.md](../decisoes-tecn
 - **Organização por feature**: páginas finas em `src/app`, código em `src/features/<feature>`.
 - **Um store no cliente** (`src/lib/sample-data/store.ts`) é a fonte de dados de todas as telas. Ele funciona em dois modos:
   - `local` (padrão): simula a API com dados de exemplo salvos no localStorage;
-  - `api`: carrega as 17 coleções da API do backend e envia cada mudança para ela.
+  - `api`: carrega as 25 coleções da API do backend e envia cada mudança para ela.
 - **Interface em pt-BR**, código em inglês.
 
 ## 2. Pastas
@@ -45,7 +45,7 @@ A sidebar é uma lista plana (`lib/constants/navigation.ts`): cada área ocupa *
 | Linha | Rotas (abas) | Feature |
 |---|---|---|
 | Visão geral | `/` | dashboard |
-| Tarefas | `/tasks`, `/routines` Rotinas, `/time-tracking` Apontamentos | tasks, routines, time-tracking |
+| Tarefas | `/tasks` (projeto e sprint), `/routines` Rotinas, `/time-tracking` Apontamentos | tasks, routines, time-tracking |
 | Calendário | `/calendar` | calendar |
 | Projetos | `/projects`, `/projects/view?id=`, `/companies`, `/companies/view?id=` | projects, companies |
 | Estudos | `/studies`, `/learning`, `/goals`, `/goals/view?id=`, `/certifications` | studies, learning, goals |
@@ -108,6 +108,7 @@ Telas nunca chamam `apiFetch` diretamente para coleções; o store é o único c
 
 - Lista com filtros + alternância Por projeto/Lista/Quadro quando o recurso tem status (tarefas; "Por projeto" agrupa a lista em seções por projeto, sem projeto por último); datas no `/calendar` (mês; semana e dia com grade de horas, onde arrastar numa área vazia abre o agendamento preenchido, hook `features/calendar/hooks/use-drag-to-select-range.ts`; rotinas entram pela `features/calendar/lib/calendar-routines.ts`: cada dia programado vira um bloco do `startTime` até `startTime + targetMinutes` (30 min sem meta), sem horário vai para o topo do dia, no mês vira um resumo "feitas/total"; blocos sobrepostos dividem a largura); timeline nos projetos.
 - Quadro kanban com arrastar e soltar, inclusive por toque (`features/tasks/hooks/use-touch-drag.ts`).
+- Tarefas por projeto e sprint: `/tasks` abre no seletor de projetos (`project-picker.tsx`, com abertas, progresso e sprint atual de cada um) e só mostra o quadro depois da escolha. O escopo (`features/tasks/lib/task-scope.ts`, preferência `tasks:scope`, ou `/tasks?project=<id>`) guarda o projeto e a sprint; ao trocar de projeto, abre na sprint em andamento ou na próxima planejada. `task-scope-controls.tsx` tem os seletores de projeto e de sprint ("Todas as sprints", cada sprint, "Sem sprint (backlog)") e o menu para criar, editar e excluir a sprint; em larguras estreitas eles ficam numa linha própria abaixo da barra (container query `@container/tasks`). Com uma sprint escolhida, `sprint-summary.tsx` mostra fase, datas, prazo, objetivo e progresso. Dentro de um projeto, os agrupamentos e raias por projeto e empresa saem do menu e entra "Sprint". Nova tarefa herda projeto e sprint do escopo, e trocar o projeto de uma tarefa limpa a sprint (RN-40).
 - No quadro agrupado por status, cada coluna tem um fundo suave da cor do status (`tintClass` em `features/tasks/lib/task-view.ts`), contador em etiqueta e "Adicionar tarefa" no fim. O cartão mostra a descrição em 1 linha, tags como etiquetas, prazo com ícone e, com checklist, uma barra de progresso com %.
 - Visão geral (`features/dashboard`): grid de 12 colunas em que todo cartão com borda tem a mesma altura em telas grandes (`--widget-row`, widgets com `height: "auto"` crescem com o conteúdo), então as linhas ficam alinhadas sem espaços vazios. O perfil padrão tem indicadores com variação semanal e mini tendência, Próximo passo e Precisa de atenção, três gráficos (`chart-widgets.tsx`: concluídas por semana, situação das tarefas, horas apontadas) e Projetos ativos com Entregas. As preferências ficam em `overview:v3`.
 - Detalhe em página própria (`/projects/view?id=`) ou em `Sheet` lateral (tarefa).

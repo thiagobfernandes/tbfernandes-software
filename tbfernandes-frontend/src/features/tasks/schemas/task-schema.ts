@@ -6,6 +6,7 @@ export const taskSchema = z
     description: z.string().trim().max(2000),
     doneCriteria: z.string().trim().max(500),
     projectId: z.string(),
+    sprintId: z.string(),
     goalId: z.string(),
     status: z.enum([
       "backlog",

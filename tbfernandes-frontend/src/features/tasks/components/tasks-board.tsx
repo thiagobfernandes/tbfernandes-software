@@ -68,6 +68,7 @@ type TasksBoardProps = {
   /** Shows a "+" per column that creates a task there. */
   allowCreate?: boolean;
   defaultProjectId?: string;
+  defaultSprintId?: string;
   /** Pre-grouped columns; default is one column per status. */
   columns?: TaskColumn[];
   /** Horizontal lanes, each with its own set of the same columns. */
@@ -88,6 +89,7 @@ export function TasksBoard({
   onSelectTask,
   allowCreate = false,
   defaultProjectId,
+  defaultSprintId,
   columns: givenColumns,
   swimlanes,
   view: givenView,
@@ -226,6 +228,7 @@ export function TasksBoard({
       <TaskFormDialog
         defaultStatus={column.defaults?.status}
         defaultProjectId={column.defaults?.projectId ?? defaultProjectId}
+        defaultSprintId={column.defaults?.sprintId ?? defaultSprintId}
         trigger={
           <button
             type="button"
@@ -348,6 +351,9 @@ export function TasksBoard({
                           defaultStatus={column.defaults?.status}
                           defaultProjectId={
                             column.defaults?.projectId ?? defaultProjectId
+                          }
+                          defaultSprintId={
+                            column.defaults?.sprintId ?? defaultSprintId
                           }
                           trigger={
                             <Button

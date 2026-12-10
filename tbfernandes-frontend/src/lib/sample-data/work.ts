@@ -98,6 +98,7 @@ export const sampleTasks: Task[] = [
     description:
       "Atraso de ingestão acima de 5 min desde o último deploy. Encontrar a causa raiz e documentar.",
     projectId: "p1",
+    sprintId: "sp1",
     status: "in_progress",
     priority: "urgent",
     tag: "Backend",
@@ -122,6 +123,7 @@ export const sampleTasks: Task[] = [
     id: "t3",
     title: "Revisar pull request de sincronização de dispositivos",
     projectId: "p1",
+    sprintId: "sp2",
     status: "todo",
     priority: "normal",
     tag: "Revisão",

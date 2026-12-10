@@ -40,10 +40,12 @@ Versão 0.2 · 2026-10-26 · O contrato executável é o OpenAPI em `http://loca
 | GET | `/projects?companyId=` | lista, filtro por empresa | WRK-02 |
 | POST | `/projects` | cria | WRK-02 |
 | GET / PUT / DELETE | `/projects/{id}` | detalhe, edita, exclui (as tarefas ficam sem projeto) | WRK-02, WRK-11 |
-| GET | `/tasks?projectId=&status=&dueFrom=&dueTo=&overdue=` | lista com filtros combináveis | WRK-03, WRK-06 |
+| GET | `/tasks?projectId=&sprintId=&status=&dueFrom=&dueTo=&overdue=` | lista com filtros combináveis; a tarefa tem `sprintId` (422 RN-40 se a sprint for de outro projeto) | WRK-03, WRK-06, WRK-17 |
 | POST | `/tasks` | cria | WRK-03 |
 | GET / PUT / DELETE | `/tasks/{id}` | detalhe, edita, exclui | WRK-03 |
 | PATCH | `/tasks/{id}/status` | `{ status }`, usado pelo quadro (RN-06, RN-07) | WRK-04 |
+| GET / POST | `/sprints?projectId=` | lista (por início), cria `{ projectId, name, goal?, startDate, endDate }`; a resposta traz `phase` (`planned`, `active`, `closed`) pelas datas (422 RN-02, 404 projeto) | WRK-17 |
+| GET / PUT / DELETE | `/sprints/{id}` | detalhe, edita (422 RN-41 ao trocar o projeto), exclui deixando as tarefas sem sprint | WRK-17 |
 | GET | `/dashboard/summary` | contadores do painel | WRK-07 |
 | GET / POST | `/appointments` | lista (por data e início), cria `{ title, date, startTime, endTime, taskId?, note? }`; horários `HH:mm:ss` (422 com RN-26 ou RN-27) | WRK-12 |
 | GET / PUT / DELETE | `/appointments/{id}` | detalhe, edita, exclui | WRK-12 |
@@ -204,6 +206,7 @@ Mesmo formato de `tbfernandes-frontend/src/features/tasks/types/task.ts`:
   "id": "0192f1a2-...",
   "title": "Investigate telemetry ingestion alert",
   "projectId": "9cc39cfc-...",
+  "sprintId": "0193a0b1-...",
   "status": "in_progress",
   "priority": "urgent",
   "tag": "Backend",
