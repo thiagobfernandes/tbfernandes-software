@@ -1,4 +1,5 @@
 import type { Company, Project } from "@/features/projects/types/project";
+import type { Sprint } from "@/features/tasks/types/sprint";
 import {
   taskStatuses,
   taskStatusLabels,
@@ -16,8 +17,8 @@ import { projectColorClasses } from "@/lib/project-colors";
  */
 export type TaskLayout = "board" | "list" | "table";
 export type TaskGroupBy =
-  "status" | "project" | "company" | "priority" | "tag" | "due";
-export type TaskSwimlane = "none" | "project" | "priority";
+  "status" | "sprint" | "project" | "company" | "priority" | "tag" | "due";
+export type TaskSwimlane = "none" | "sprint" | "project" | "priority";
 export type TaskSort = "manual" | "priority" | "due" | "title";
 export type TaskDensity = "compact" | "comfortable" | "detailed";
 export type TaskField =
@@ -98,6 +99,7 @@ export const layoutLabels: Record<TaskLayout, string> = {
 };
 export const groupByLabels: Record<TaskGroupBy, string> = {
   status: "Status",
+  sprint: "Sprint",
   project: "Projeto",
   company: "Empresa",
   priority: "Prioridade",
@@ -106,6 +108,7 @@ export const groupByLabels: Record<TaskGroupBy, string> = {
 };
 export const swimlaneLabels: Record<TaskSwimlane, string> = {
   none: "Nenhuma",
+  sprint: "Sprint",
   project: "Projeto",
   priority: "Prioridade",
 };
@@ -289,13 +292,14 @@ type GroupContext = {
   projects: Project[];
   companies: Company[];
   today: string;
+  sprints?: Sprint[];
 };
 
 /** Columns (or list sections) for a grouping, in a stable meaningful order. */
 export function groupTasks(
   tasks: Task[],
   groupBy: TaskGroupBy,
-  { projects, companies, today }: GroupContext,
+  { projects, companies, today, sprints = [] }: GroupContext,
 ): TaskColumn[] {
   const by = <K extends string>(keyOf: (task: Task) => K) => {
     const map = new Map<K, Task[]>();
@@ -331,6 +335,26 @@ export function groupTasks(
         patch: { priority },
         defaults: { priority },
       }));
+    }
+    case "sprint": {
+      const map = by((task) => task.sprintId ?? "none");
+      return [
+        ...sprints.map((sprint) => ({
+          key: `sprint:${sprint.id}`,
+          label: sprint.name,
+          dotClass: "bg-primary",
+          tasks: map.get(sprint.id) ?? [],
+          patch: { sprintId: sprint.id },
+          defaults: { sprintId: sprint.id },
+        })),
+        {
+          key: "sprint:none",
+          label: "Sem sprint",
+          dotClass: "bg-muted-foreground/40",
+          tasks: map.get("none") ?? [],
+          patch: { sprintId: undefined },
+        },
+      ];
     }
     case "project": {
       const map = by((task) => task.projectId ?? "none");

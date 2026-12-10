@@ -5,6 +5,7 @@ import { CompanyService } from './application/company.service';
 import { ProjectService } from './application/project.service';
 import { RoutineCheckService } from './application/routine-check.service';
 import { RoutineService } from './application/routine.service';
+import { SprintService } from './application/sprint.service';
 import { TaskService } from './application/task.service';
 import { TimeEntryService } from './application/time-entry.service';
 import { WorkLookupService } from './application/work-lookup.service';
@@ -15,6 +16,7 @@ import {
   ProjectRepository,
   RoutineCheckRepository,
   RoutineRepository,
+  SprintRepository,
   TaskRepository,
   TimeEntryRepository,
 } from './domain';
@@ -23,6 +25,8 @@ import { CompanyEntity } from './infrastructure/persistence/company.entity';
 import { ProjectEntity } from './infrastructure/persistence/project.entity';
 import { RoutineCheckEntity } from './infrastructure/persistence/routine-check.entity';
 import { RoutineEntity } from './infrastructure/persistence/routine.entity';
+import { SprintEntity } from './infrastructure/persistence/sprint.entity';
+import { TypeOrmSprintRepository } from './infrastructure/persistence/typeorm-sprint.repository';
 import { TypeOrmRoutineCheckRepository } from './infrastructure/persistence/typeorm-routine-check.repository';
 import { TypeOrmRoutineRepository } from './infrastructure/persistence/typeorm-routine.repository';
 import {
@@ -41,6 +45,7 @@ import { DashboardController } from './web/dashboard.controller';
 import { ProjectController } from './web/project.controller';
 import { RoutineCheckController } from './web/routine-check.controller';
 import { RoutineController } from './web/routine.controller';
+import { SprintController } from './web/sprint.controller';
 import { TaskController } from './web/task.controller';
 import { TimeEntryController } from './web/time-entry.controller';
 import { FollowUpTasks, WorkLookup } from './work.lookup';
@@ -56,6 +61,7 @@ import { FollowUpTasks, WorkLookup } from './work.lookup';
       TimeEntryEntity,
       RoutineEntity,
       RoutineCheckEntity,
+      SprintEntity,
     ]),
   ],
   controllers: [
@@ -66,6 +72,7 @@ import { FollowUpTasks, WorkLookup } from './work.lookup';
     TimeEntryController,
     RoutineController,
     RoutineCheckController,
+    SprintController,
     DashboardController,
   ],
   providers: [
@@ -76,6 +83,7 @@ import { FollowUpTasks, WorkLookup } from './work.lookup';
     TimeEntryService,
     RoutineService,
     RoutineCheckService,
+    SprintService,
     WorkSummaryService,
     WorkLookupService,
     { provide: CompanyRepository, useClass: TypeOrmCompanyRepository },
@@ -84,6 +92,7 @@ import { FollowUpTasks, WorkLookup } from './work.lookup';
     { provide: AppointmentRepository, useClass: TypeOrmAppointmentRepository },
     { provide: TimeEntryRepository, useClass: TypeOrmTimeEntryRepository },
     { provide: RoutineRepository, useClass: TypeOrmRoutineRepository },
+    { provide: SprintRepository, useClass: TypeOrmSprintRepository },
     {
       provide: RoutineCheckRepository,
       useClass: TypeOrmRoutineCheckRepository,

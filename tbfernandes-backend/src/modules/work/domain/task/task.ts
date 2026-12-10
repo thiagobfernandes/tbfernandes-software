@@ -31,6 +31,7 @@ export interface TaskDetails {
   title: string;
   description: string | null;
   projectId: string | null;
+  sprintId: string | null;
   priority: TaskPriority | null;
   tag: string | null;
   startDate: IsoDate | null;
@@ -175,6 +176,7 @@ export class Task {
         5000,
       ),
       projectId: details.projectId ?? null,
+      sprintId: details.projectId ? (details.sprintId ?? null) : null,
       priority: details.priority ?? 'NORMAL',
       tag: Require.optionalText(details.tag, 'tag', 40),
       startDate: details.startDate ?? null,

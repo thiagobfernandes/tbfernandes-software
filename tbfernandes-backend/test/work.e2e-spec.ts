@@ -206,6 +206,79 @@ describe('Work API', () => {
     expect(response.body.rule).toBe('RN-07');
   });
 
+  it('plans tasks in sprints of the same project (RN-40, RN-41)', async () => {
+    const projectId = await create(app, '/api/v1/projects', {
+      name: 'Matemática',
+      category: 'study',
+      startDate: '2026-12-10',
+    });
+    const otherProjectId = await create(app, '/api/v1/projects', {
+      name: 'Outro',
+      category: 'study',
+      startDate: '2026-12-10',
+    });
+    const sprintId = await create(app, '/api/v1/sprints', {
+      projectId,
+      name: 'Fase 1',
+      goal: 'Álgebra',
+      startDate: '2026-12-10',
+      endDate: '2026-12-23',
+    });
+
+    const backwards = await http().post('/api/v1/sprints').send({
+      projectId,
+      name: 'Errada',
+      startDate: '2026-12-23',
+      endDate: '2026-12-10',
+    });
+    expect(backwards.status).toBe(422);
+    expect(backwards.body.rule).toBe('RN-02');
+
+    const sprints = await http().get(`/api/v1/sprints?projectId=${projectId}`);
+    expect(sprints.body).toHaveLength(1);
+    expect(sprints.body[0]).toMatchObject({
+      id: sprintId,
+      projectId,
+      name: 'Fase 1',
+      goal: 'Álgebra',
+      startDate: '2026-12-10',
+      endDate: '2026-12-23',
+    });
+    expect(['planned', 'active', 'closed']).toContain(sprints.body[0].phase);
+
+    const taskId = await create(app, '/api/v1/tasks', {
+      title: 'Frações',
+      projectId,
+      sprintId,
+    });
+    const inSprint = await http().get(`/api/v1/tasks?sprintId=${sprintId}`);
+    const sprintTasks = inSprint.body as { id: string }[];
+    expect(sprintTasks.map((task) => task.id)).toEqual([taskId]);
+    expect(inSprint.body[0].sprintId).toBe(sprintId);
+
+    const mismatch = await http().post('/api/v1/tasks').send({
+      title: 'Outra',
+      projectId: otherProjectId,
+      sprintId,
+    });
+    expect(mismatch.status).toBe(422);
+    expect(mismatch.body.rule).toBe('RN-40');
+
+    const moved = await http().put(`/api/v1/sprints/${sprintId}`).send({
+      projectId: otherProjectId,
+      name: 'Fase 1',
+      startDate: '2026-12-10',
+      endDate: '2026-12-23',
+    });
+    expect(moved.status).toBe(422);
+    expect(moved.body.rule).toBe('RN-41');
+
+    await http().delete(`/api/v1/sprints/${sprintId}`).expect(204);
+    const task = await http().get(`/api/v1/tasks/${taskId}`);
+    expect(task.body.sprintId).toBeNull();
+    expect(task.body.projectId).toBe(projectId);
+  });
+
   it('answers 404 for an unknown id and 400 for a malformed one', async () => {
     expect(
       (await http().get('/api/v1/tasks/0192f000-0000-7000-8000-00000000ffff'))

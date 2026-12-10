@@ -7,6 +7,7 @@ import { Task, TaskStatus } from './task';
  */
 export interface TaskFilter {
   projectId?: string | null;
+  sprintId?: string | null;
   status?: TaskStatus | null;
   dueFrom?: IsoDate | null;
   dueTo?: IsoDate | null;

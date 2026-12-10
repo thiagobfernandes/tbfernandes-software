@@ -14,6 +14,7 @@ import { env } from "@/lib/env";
 import type { Appointment } from "@/features/calendar/types/appointment";
 import type { TimeEntry } from "@/features/time-tracking/types/time-entry";
 import type { Routine, RoutineCheck } from "@/features/routines/types/routine";
+import type { Sprint } from "@/features/tasks/types/sprint";
 import type { Contact, Interaction } from "@/features/contacts/types/contact";
 import type {
   FinanceEntry,
@@ -42,6 +43,7 @@ import {
   sampleRoutineChecks,
   sampleRoutines,
 } from "@/lib/sample-data/routines";
+import { sampleSprints } from "@/lib/sample-data/sprints";
 import {
   sampleCertifications,
   sampleEducations,
@@ -75,6 +77,7 @@ export type AppData = {
   companies: Company[];
   projects: Project[];
   tasks: Task[];
+  sprints: Sprint[];
   notes: Note[];
   snippets: Snippet[];
   methods: Method[];
@@ -114,6 +117,7 @@ const initialData: AppData = {
   companies: sampleCompanies,
   projects: sampleProjects,
   tasks: sampleTasks,
+  sprints: sampleSprints,
   notes: sampleNotes,
   snippets: sampleSnippets,
   methods: sampleMethods,
@@ -141,6 +145,7 @@ const idPrefixes: Record<CollectionKey, string> = {
   companies: "c",
   projects: "p",
   tasks: "t",
+  sprints: "sp",
   notes: "n",
   snippets: "s",
   methods: "mt",
@@ -303,11 +308,32 @@ export const workActions = {
     const task = dataActions.get("tasks", id);
     if (!task) return;
     const next = { ...task, ...patch };
+    if (
+      "projectId" in patch &&
+      patch.projectId !== task.projectId &&
+      !("sprintId" in patch)
+    )
+      next.sprintId = undefined;
     // Completing a task records when; reopening it clears that.
     if (next.status === "done" && task.status !== "done")
       next.completedAt = currentDay();
     if (next.status !== "done") next.completedAt = undefined;
     dataActions.update("tasks", id, next);
+  },
+  addSprint: (sprint: Omit<Sprint, "id">) =>
+    dataActions.create("sprints", sprint),
+  updateSprint: (id: string, patch: Partial<Sprint>) =>
+    dataActions.update("sprints", id, patch),
+  deleteSprint(id: string) {
+    const data = load();
+    commit({
+      ...data,
+      sprints: data.sprints.filter((sprint) => sprint.id !== id),
+      tasks: data.tasks.map((task) =>
+        task.sprintId === id ? { ...task, sprintId: undefined } : task,
+      ),
+    });
+    if (useApi) remote.remove("sprints", id);
   },
   /** Removes the task; routines and time entries stay, unlinked. */
   deleteTask(id: string) {
@@ -349,8 +375,11 @@ export const workActions = {
     commit({
       ...data,
       projects: data.projects.filter((project) => project.id !== id),
+      sprints: data.sprints.filter((sprint) => sprint.projectId !== id),
       tasks: data.tasks.map((task) =>
-        task.projectId === id ? { ...task, projectId: undefined } : task,
+        task.projectId === id
+          ? { ...task, projectId: undefined, sprintId: undefined }
+          : task,
       ),
       routines: data.routines.map((routine) =>
         routine.projectId === id

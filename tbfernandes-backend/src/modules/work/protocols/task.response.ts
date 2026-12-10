@@ -14,6 +14,7 @@ export class TaskResponse {
   title: string;
   description: string | null;
   projectId: string | null;
+  sprintId: string | null;
   status: string;
   priority: string;
   tag: string | null;

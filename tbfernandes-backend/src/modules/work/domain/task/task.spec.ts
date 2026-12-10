@@ -8,6 +8,7 @@ function details(overrides: Partial<TaskDetails> = {}): TaskDetails {
     title: 'Write the ADR',
     description: null,
     projectId: null,
+    sprintId: null,
     priority: null,
     tag: null,
     startDate: null,

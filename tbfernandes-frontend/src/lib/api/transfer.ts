@@ -49,6 +49,7 @@ const importOrder: CollectionKey[] = [
   "companies",
   "goals",
   "projects",
+  "sprints",
   "tasks",
   "notes",
   "snippets",

@@ -19,6 +19,7 @@ export const endpoints: Record<CollectionKey, string> = {
   companies: "/api/v1/companies",
   projects: "/api/v1/projects",
   tasks: "/api/v1/tasks",
+  sprints: "/api/v1/sprints",
   notes: "/api/v1/notes",
   snippets: "/api/v1/snippets",
   methods: "/api/v1/methods",

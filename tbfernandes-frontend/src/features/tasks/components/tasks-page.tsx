@@ -73,9 +73,12 @@ import {
   WorkspaceFrame,
   WorkspaceToolbar,
 } from "@/components/workspace/workspace-toolbar";
+import { ProjectPicker } from "@/features/tasks/components/project-picker";
+import { SprintSummary } from "@/features/tasks/components/sprint-summary";
 import { TaskDetail } from "@/features/tasks/components/task-detail";
 import { TaskDetailSheet } from "@/features/tasks/components/task-detail-sheet";
 import { TaskFormDialog } from "@/features/tasks/components/task-form-dialog";
+import { TaskScopeControls } from "@/features/tasks/components/task-scope-controls";
 import {
   TasksBoard,
   type Swimlane,
@@ -109,6 +112,14 @@ import {
   type TasksView,
 } from "@/features/tasks/lib/task-view";
 import {
+  emptyTaskScope,
+  inScope,
+  NO_PROJECT,
+  NO_SPRINT,
+  type TaskScope,
+} from "@/features/tasks/lib/task-scope";
+import { currentSprint, sprintsOfProject } from "@/features/tasks/types/sprint";
+import {
   taskStatuses,
   taskStatusLabels,
   type TaskPriority,
@@ -116,7 +127,6 @@ import {
 } from "@/features/tasks/types/task";
 import { uuidv7 } from "@/lib/api/uuid";
 import { usePreference, writePreference } from "@/lib/preferences";
-import { projectColorClasses } from "@/lib/project-colors";
 import { selectors, useAppData, workActions } from "@/lib/sample-data/store";
 import { useToday } from "@/lib/today";
 import { cn } from "@/lib/utils";
@@ -131,7 +141,12 @@ export function TasksPage() {
   const searchParams = useSearchParams();
   const today = useToday();
   const { projectsById } = selectors(data);
-  const [view, setView] = usePreference("tasks:view", defaultTasksView);
+  const [storedView, setView] = usePreference("tasks:view", defaultTasksView);
+  const view = withinProject(storedView);
+  const [storedScope, setScope] = usePreference<TaskScope>(
+    "tasks:scope",
+    emptyTaskScope,
+  );
   const [filters, setFilters] = usePreference(
     "tasks:filters",
     emptyTaskFilters,
@@ -163,24 +178,80 @@ export function TasksPage() {
     setQuery(activeView.query);
   }, [activeView]);
 
-  const update = (patch: Partial<TasksView>) => setView({ ...view, ...patch });
+  const linkedProject = searchParams.get("project");
+  useEffect(() => {
+    if (linkedProject)
+      writePreference("tasks:scope", { projectId: linkedProject });
+  }, [linkedProject]);
+
+  const scopeProjectId =
+    storedScope.projectId === NO_PROJECT ||
+    projectsById.has(storedScope.projectId ?? "")
+      ? storedScope.projectId
+      : undefined;
+  const projectSprints = useMemo(
+    () => sprintsOfProject(data.sprints, scopeProjectId),
+    [data.sprints, scopeProjectId],
+  );
+  const scope: TaskScope = {
+    projectId: scopeProjectId,
+    sprintId:
+      storedScope.sprintId === NO_SPRINT ||
+      projectSprints.some((sprint) => sprint.id === storedScope.sprintId)
+        ? storedScope.sprintId
+        : undefined,
+  };
+  const scopeSprint = projectSprints.find(
+    (sprint) => sprint.id === scope.sprintId,
+  );
+  const scopedTasks = useMemo(
+    () => data.tasks.filter((task) => inScope(task, scope)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data.tasks, scope.projectId, scope.sprintId],
+  );
+  const taskDefaults = {
+    projectId: scope.projectId === NO_PROJECT ? undefined : scope.projectId,
+    sprintId: scopeSprint?.id,
+  };
+  function changeScope(next: TaskScope) {
+    setSelected(new Set());
+    setOpenId(undefined);
+    if (next.projectId && next.projectId !== storedScope.projectId) {
+      const sprint = currentSprint(
+        sprintsOfProject(data.sprints, next.projectId),
+        today,
+      );
+      setScope({ projectId: next.projectId, sprintId: sprint?.id });
+      return;
+    }
+    setScope(next);
+  }
+
+  const update = (patch: Partial<TasksView>) =>
+    setView({ ...storedView, ...patch });
   const groupContext = {
     projects: data.projects,
     companies: data.companies,
     today,
+    sprints: projectSprints,
   };
   const visibleTasks = useMemo(
     () =>
       sortTasks(
-        filterTasks(data.tasks, { query, filters, done: view.done, today }),
+        filterTasks(scopedTasks, {
+          query,
+          filters: { ...filters, projectIds: [] },
+          done: view.done,
+          today,
+        }),
         view.sort,
       ),
-    [data.tasks, query, filters, view.done, view.sort, today],
+    [scopedTasks, query, filters, view.done, view.sort, today],
   );
   const columns = useMemo(
     () => groupTasks(visibleTasks, view.groupBy, groupContext),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [visibleTasks, view.groupBy, data.projects, data.companies, today],
+    [visibleTasks, view.groupBy, data.projects, projectSprints, today],
   );
   const swimlanes = useMemo<Swimlane[] | undefined>(() => {
     if (
@@ -205,6 +276,7 @@ export function TasksPage() {
     view.swimlane,
     view.groupBy,
     data.projects,
+    projectSprints,
     today,
   ]);
   const secondsByTask = useMemo(
@@ -274,18 +346,6 @@ export function TasksPage() {
   }
 
   const activeFilters: ActiveFilter[] = [
-    ...filters.projectIds.map((id) => ({
-      key: `p:${id}`,
-      label:
-        id === "none"
-          ? "Sem projeto"
-          : (projectsById.get(id)?.name ?? "Projeto"),
-      onRemove: () =>
-        setFilters({
-          ...filters,
-          projectIds: filters.projectIds.filter((v) => v !== id),
-        }),
-    })),
     ...filters.priorities.map((value) => ({
       key: `pr:${value}`,
       label: `Prioridade ${priorityText[value].toLowerCase()}`,
@@ -326,16 +386,47 @@ export function TasksPage() {
     })),
   ];
   const tags = [
-    ...new Set(data.tasks.map((task) => task.tag).filter(Boolean) as string[]),
+    ...new Set(scopedTasks.map((task) => task.tag).filter(Boolean) as string[]),
   ].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const favoriteViews = new Set(sidebarPrefs.favorites.map((f) => f.href));
   const showDetail = Boolean(openTask) && desktop;
+
+  if (!scope.projectId)
+    return (
+      <WorkspaceFrame>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <WorkspaceToolbar
+            actions={
+              <TaskFormDialog
+                trigger={
+                  <Button size="sm" className="h-8">
+                    <Plus />{" "}
+                    <span className="hidden sm:inline">Nova tarefa</span>
+                  </Button>
+                }
+              />
+            }
+          >
+            <h1 className="text-sm font-semibold">Tarefas</h1>
+          </WorkspaceToolbar>
+          <div className="min-h-0 flex-1 overflow-auto">
+            <ProjectPicker
+              projects={data.projects}
+              tasks={data.tasks}
+              sprints={data.sprints}
+              today={today}
+              onPick={(projectId) => changeScope({ projectId })}
+            />
+          </div>
+        </div>
+      </WorkspaceFrame>
+    );
 
   return (
     <WorkspaceFrame>
       <div
         className={cn(
-          "flex min-w-0 flex-1 flex-col",
+          "@container/tasks flex min-w-0 flex-1 flex-col",
           detailMaximized && showDetail && "hidden",
         )}
       >
@@ -359,8 +450,9 @@ export function TasksPage() {
                     (status) => ({
                       value: status,
                       label: taskStatusLabels[status],
-                      count: data.tasks.filter((task) => task.status === status)
-                        .length,
+                      count: scopedTasks.filter(
+                        (task) => task.status === status,
+                      ).length,
                     }),
                   )}
                 />
@@ -388,27 +480,6 @@ export function TasksPage() {
                   ]}
                 />
                 <FilterGroup
-                  title="Projeto"
-                  selected={filters.projectIds}
-                  onChange={(projectIds) =>
-                    setFilters({ ...filters, projectIds })
-                  }
-                  options={[
-                    ...data.projects
-                      .filter((project) => project.status !== "completed")
-                      .map((project) => ({
-                        value: project.id,
-                        label: project.name,
-                        dotClass: projectColorClasses[project.color].bg,
-                      })),
-                    {
-                      value: "none",
-                      label: "Sem projeto",
-                      dotClass: "bg-muted-foreground/40",
-                    },
-                  ]}
-                />
-                <FilterGroup
                   title="Categoria"
                   selected={filters.tags}
                   onChange={(next) => setFilters({ ...filters, tags: next })}
@@ -429,11 +500,8 @@ export function TasksPage() {
               </Button>
               <ToolbarDivider />
               <TaskFormDialog
-                defaultProjectId={
-                  filters.projectIds.length === 1
-                    ? filters.projectIds[0]
-                    : undefined
-                }
+                defaultProjectId={taskDefaults.projectId}
+                defaultSprintId={taskDefaults.sprintId}
                 trigger={
                   <Button size="sm" className="h-8">
                     <Plus />{" "}
@@ -444,7 +512,16 @@ export function TasksPage() {
             </>
           }
         >
-          <h1 className="hidden text-sm font-semibold sm:block">Tarefas</h1>
+          <h1 className="hidden text-sm font-semibold lg:block">Tarefas</h1>
+          <TaskScopeControls
+            scope={scope}
+            projects={data.projects}
+            sprints={projectSprints}
+            today={today}
+            onChange={changeScope}
+            className="hidden @[56rem]/tasks:flex"
+          />
+          <ToolbarDivider />
           <SavedViewsMenu
             views={savedViews}
             active={activeView}
@@ -503,6 +580,21 @@ export function TasksPage() {
           />
         </WorkspaceToolbar>
 
+        <TaskScopeControls
+          scope={scope}
+          projects={data.projects}
+          sprints={projectSprints}
+          today={today}
+          onChange={changeScope}
+          className="border-b px-2 py-1.5 @[56rem]/tasks:hidden"
+        />
+        {scopeSprint && (
+          <SprintSummary
+            sprint={scopeSprint}
+            tasks={scopedTasks}
+            today={today}
+          />
+        )}
         {(activeFilters.length > 0 || selected.size > 0) && (
           <div className="flex min-h-10 flex-wrap items-center gap-2 border-b px-3 py-1.5">
             {selected.size > 0 ? (
@@ -533,6 +625,8 @@ export function TasksPage() {
               today={today}
               onSelectTask={onSelectTask}
               allowCreate
+              defaultProjectId={taskDefaults.projectId}
+              defaultSprintId={taskDefaults.sprintId}
               columns={columns}
               swimlanes={swimlanes}
               view={view}
@@ -700,14 +794,18 @@ function TasksDisplayMenu({
           label="Agrupar por"
           value={view.groupBy}
           onChange={(groupBy) => onChange({ groupBy })}
-          options={option(groupByLabels)}
+          options={option(groupByLabels).filter(
+            (item) => item.value !== "project" && item.value !== "company",
+          )}
         />
         {view.layout === "board" && (
           <DisplaySelect<TaskSwimlane>
             label="Swimlanes"
             value={view.swimlane}
             onChange={(swimlane) => onChange({ swimlane })}
-            options={option(swimlaneLabels)}
+            options={option(swimlaneLabels).filter(
+              (item) => item.value !== "project",
+            )}
           />
         )}
         <DisplaySelect<TaskSort>
@@ -1059,4 +1157,15 @@ function BulkBar({
       </Button>
     </div>
   );
+}
+
+function withinProject(view: TasksView): TasksView {
+  const groupBy =
+    view.groupBy === "project" || view.groupBy === "company"
+      ? "status"
+      : view.groupBy;
+  const swimlane = view.swimlane === "project" ? "none" : view.swimlane;
+  return groupBy === view.groupBy && swimlane === view.swimlane
+    ? view
+    : { ...view, groupBy, swimlane };
 }

@@ -84,6 +84,7 @@ export class WorkLookupService implements WorkLookup, FollowUpTasks {
         title,
         description,
         projectId: null,
+        sprintId: null,
         priority: 'NORMAL',
         tag: 'Follow-up',
         startDate: null,

@@ -21,6 +21,7 @@ export type Task = {
   title: string;
   description?: string;
   projectId?: string;
+  sprintId?: string;
   status: TaskStatus;
   priority: TaskPriority;
   /** Free classification, e.g. "Backend" or "Design". */
