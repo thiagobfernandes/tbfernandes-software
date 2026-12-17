@@ -2,7 +2,7 @@
   "name": "tbfernandes-mcp",
   "version": "0.2.0",
   "private": true,
-  "description": "Servidor MCP (stdio) para ler e gravar notas, estudos, materiais e metas do TBFernandes Software",
+  "description": "Servidor MCP (stdio) para ler e gravar notas, estudos, materiais, metas e tarefas do TBFernandes Software",
   "type": "module",
   "bin": {
     "tbfernandes-mcp": "src/index.ts"

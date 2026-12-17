@@ -8,6 +8,7 @@ import { milestoneTools } from './milestone.tools.ts';
 import { noteTools } from './note.tools.ts';
 import { snippetTools } from './snippet.tools.ts';
 import { studyTools } from './study.tools.ts';
+import { taskTools } from './task.tools.ts';
 
 const TOOL_GROUPS = [
   noteTools,
@@ -16,6 +17,7 @@ const TOOL_GROUPS = [
   materialTools,
   goalTools,
   milestoneTools,
+  taskTools,
   financeTools,
 ];
 
