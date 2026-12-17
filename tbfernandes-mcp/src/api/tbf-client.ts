@@ -13,7 +13,7 @@ const XSRF_HEADER = 'X-XSRF-TOKEN';
 const TOTAL_COUNT_HEADER = 'x-total-count';
 const UNAUTHORIZED = 401;
 
-type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface Credentials {
   apiUrl: string;
@@ -66,6 +66,11 @@ export class TbfClient {
 
   async put<Item = JsonObject>(path: string, body: object): Promise<Item> {
     const response = await this.request('PUT', path, body);
+    return readJson<Item>(response);
+  }
+
+  async patch<Item = JsonObject>(path: string, body: object): Promise<Item> {
+    const response = await this.request('PATCH', path, body);
     return readJson<Item>(response);
   }
 

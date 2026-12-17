@@ -7,6 +7,8 @@ const READ_ONLY_CALLS: [string, Record<string, unknown>][] = [
   ['list_notes', { size: 3 }],
   ['list_studies', {}],
   ['list_goals', {}],
+  ['list_projects', {}],
+  ['list_tasks', { status: 'todo' }],
 ];
 
 const client = new Client({ name: 'smoke', version: '0.0.0' });
